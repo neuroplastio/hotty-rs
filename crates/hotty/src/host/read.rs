@@ -119,30 +119,44 @@ pub fn hit_of(m: &Message) -> Result<Hit, Error> {
 /// `start` or `end`, or `scroll` has no scroll action. A `v` an op does not take is dropped, and so is a key
 /// the table does not name.
 pub fn delta_of(m: &Message) -> Result<Vec<Op>, Error> {
-    let Some(root) = map_of(m) else {
+    let Some(Value::Map(root)) = map_of(m) else {
         return Err(invalid(m, "the delta's body does not decode", None));
     };
-    let ops = match root.get("ops") {
-        Some(Value::Array(a)) if !a.is_empty() => a,
-        Some(Value::Array(_)) => return Err(invalid(m, "the delta has no ops", None)),
+    // The tree is this call's: its strs move into the ops.
+    let ops = match root.into_iter().find(|(k, _)| k == "ops") {
+        Some((_, Value::Array(a))) if !a.is_empty() => a,
+        Some((_, Value::Array(_))) => return Err(invalid(m, "the delta has no ops", None)),
         _ => return Err(invalid(m, "the delta's body is not {\"ops\": [op]}", None)),
     };
     let mut out = Vec::with_capacity(ops.len());
-    for (i, o) in ops.iter().enumerate() {
+    for (i, o) in ops.into_iter().enumerate() {
         let at = |detail: String| invalid(m, detail, Some(i));
-        if !matches!(o, Value::Map(_)) {
+        let Value::Map(entries) = o else {
             return Err(at(format!("op {i} is not a map")));
+        };
+        // op, t, k and v; a key the table does not name is dropped.
+        let mut fields: [Option<Value>; 4] = Default::default();
+        for (k, v) in entries {
+            let slot = match k.as_str() {
+                "op" => 0,
+                "t" => 1,
+                "k" => 2,
+                "v" => 3,
+                _ => continue,
+            };
+            fields[slot] = Some(v);
         }
-        let field = |name: &str| match o.get(name) {
+        let [op, t, k, v] = fields;
+        let field = |name: &str, f: Option<Value>| match f {
             None => Ok(None),
-            Some(Value::Str(s)) => Ok(Some(s.clone())),
+            Some(Value::Str(s)) => Ok(Some(s)),
             Some(_) => Err(at(format!("op {i}: {name} is not a str"))),
         };
-        let name = field("op")?.ok_or_else(|| at(format!("op {i} names no op")))?;
+        let name = field("op", op)?.ok_or_else(|| at(format!("op {i} names no op")))?;
         if !OPS.contains(&name.as_str()) {
             return Err(at(format!("op {i}: unknown op {name}")));
         }
-        let (t, k, v) = (field("t")?, field("k")?, field("v")?);
+        let (t, k, v) = (field("t", t)?, field("k", k)?, field("v", v)?);
         if !matches!(name.as_str(), "morph" | "scroll") && t.as_deref().is_none_or(str::is_empty) {
             return Err(at(format!("op {i}: {name} needs t")));
         }

@@ -272,19 +272,36 @@ impl<'a> Reader<'a> {
         Some(Value::Array(a))
     }
 
+    /// A map key: a str, read in place.
+    fn key(&mut self) -> Option<&'a str> {
+        let n = match self.u8()? {
+            c @ 0xa0..=0xbf => usize::from(c & 0x1f),
+            0xd9 => usize::from(self.u8()?),
+            0xda => self.len16()?,
+            0xdb => self.len32()?,
+            _ => return None,
+        };
+        std::str::from_utf8(self.take(n)?).ok()
+    }
+
     fn map(&mut self, depth: usize, n: usize) -> Option<Value> {
+        // A map this small is checked for a key given twice against the
+        // keys before it; a larger one against a set of them.
+        const SCAN: usize = 16;
         let n = self.open(depth, n, 2)?;
         let mut m: Vec<(String, Value)> = Vec::with_capacity(n);
-        let mut given = std::collections::HashSet::new();
+        let mut given = (n > SCAN).then(std::collections::HashSet::new);
         for _ in 0..n {
-            let Value::Str(k) = self.value(depth + 1)? else {
-                return None;
+            let k = self.key()?;
+            let again = match &mut given {
+                Some(given) => !given.insert(k),
+                None => m.iter().any(|(had, _)| had == k),
             };
-            if !given.insert(k.clone()) {
+            if again {
                 return None;
             }
             let v = self.value(depth + 1)?;
-            m.push((k, v));
+            m.push((k.to_owned(), v));
         }
         Some(Value::Map(m))
     }
@@ -500,6 +517,26 @@ mod tests {
             ("nothing", ""),
         ] {
             assert_eq!(read(&hex(h)), None, "{why}");
+        }
+    }
+
+    /// Keys are checked for one given twice by scanning in a small map and
+    /// by a set in a large one: both refuse it, both take distinct keys.
+    #[test]
+    fn a_key_given_twice_is_refused_in_a_small_map_and_a_large_one() {
+        let map = |n: u8, twice: bool| {
+            let mut b = vec![0xde, 0, n];
+            for i in 0..n {
+                let k = if twice && i == n - 1 { 0 } else { i };
+                b.extend([0xa2, b'a' + k / 26, b'a' + k % 26, 0x01]);
+            }
+            b
+        };
+        for n in [3, 16, 17, 40] {
+            assert!(
+                matches!(read(&map(n, false)), Some(Value::Map(m)) if m.len() == usize::from(n))
+            );
+            assert_eq!(read(&map(n, true)), None, "{n} keys, the last given twice");
         }
     }
 
