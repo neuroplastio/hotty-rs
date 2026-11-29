@@ -14,8 +14,8 @@ use ratatui::crossterm::event::{Event as Input, KeyCode};
 use ratatui::layout::Rect;
 use ratatui::widgets::Paragraph;
 
-const CAPS_08: &[u8] = &[0x81, 0xa1, b'v', 0xa3, b'0', b'.', b'8'];
 const CAPS_09: &[u8] = &[0x81, 0xa1, b'v', 0xa3, b'0', b'.', b'9'];
+const CAPS_010: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'0'];
 
 struct Host {
     commands: Arc<Mutex<Vec<Control>>>,
@@ -25,7 +25,7 @@ struct Host {
 
 impl Host {
     fn start(native: bool) -> (Host, Session) {
-        Self::start_with_caps(native.then_some(CAPS_08))
+        Self::start_with_caps(native.then_some(CAPS_09))
     }
 
     fn start_with_caps(caps: Option<&'static [u8]>) -> (Host, Session) {
@@ -193,16 +193,10 @@ fn menu_events_reach_the_program_in_both_versions() {
         h: 1,
     };
     for (caps, event_kind, button, c, r) in [
-        (
-            CAPS_08,
-            kind::PRESS,
-            Some(BUTTON_SECONDARY),
-            Some(4),
-            Some(3),
-        ),
         (CAPS_09, kind::CONTEXT_MENU, None, None, None),
+        (CAPS_010, kind::CONTEXT_MENU, None, Some(4), Some(3)),
         (
-            CAPS_09,
+            CAPS_010,
             kind::AUX_CLICK,
             Some(BUTTON_SECONDARY),
             Some(4),

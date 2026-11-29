@@ -1225,8 +1225,7 @@ const SUPER_KEYS: &[(&str, &str)] = &[
 /// Then come the ancestors' `data-keys-inner` values, from the root down,
 /// and finally the focused element's own `data-keys`. With nothing focused
 /// or for a selection, pass the body's own value and the root's and
-/// body's inner values. For an 0.8 session use `data-keys` for both
-/// scopes (HOST.md §5.1).
+/// body's inner values.
 pub fn resolve<'a>(
     platform: &Platform,
     reader: Reader,
