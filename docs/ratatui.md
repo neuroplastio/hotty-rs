@@ -96,6 +96,22 @@ fn main() -> std::io::Result<()> {
 | `Error(reply)`, `Ack(reply)` | a command the host refused, or the ok of one the program numbered |
 | `Pong(took)` | the answer to `session.ping()`: how long the terminal took to take a frame |
 
+**Hints for the pointer in use.** crossterm's mouse events say nothing of
+the kind of pointer. `session.pointer()` does: `hotty::POINTER_MOUSE`,
+`POINTER_PEN` or `POINTER_TOUCH`, from the host's last `pointer` event, and
+the mouse until the first. A hotty 0.10 host sends one before the input it
+is about, so the kind is right when the press arrives:
+
+```rust
+let hint = if session.pointer() == hotty::POINTER_TOUCH {
+    "hold for options"
+} else {
+    "right-click for options"
+};
+```
+
+A 0.9 host sends none, and the kind stays the mouse.
+
 **The session reads the terminal itself.** A host answers on the
 terminal's input, among the keys, and crossterm's reader would take its
 answers for keys. So the session cuts hotty's sequences out of the input
