@@ -187,6 +187,61 @@ pub(crate) fn read(bytes: &[u8]) -> Option<Value> {
     (r.i == bytes.len()).then_some(v)
 }
 
+/// Whether the bytes hold the one msgpack value [`read`] would give, with
+/// no value made.
+pub(crate) fn valid(bytes: &[u8]) -> bool {
+    let mut r = Reader { b: bytes, i: 0 };
+    r.skip(0).is_some() && r.i == bytes.len()
+}
+
+/// What [`Walk::head`] reads: a container's length or a str in place, or
+/// that the value is another kind, which it passed over.
+pub(crate) enum Head<'a> {
+    Map(usize),
+    Array(usize),
+    Str(&'a str),
+    Other,
+}
+
+/// A walk through bytes [`valid`] took, value by value, making nothing.
+pub(crate) struct Walk<'a>(Reader<'a>);
+
+impl<'a> Walk<'a> {
+    pub(crate) fn new(bytes: &'a [u8]) -> Self {
+        Walk(Reader { b: bytes, i: 0 })
+    }
+
+    /// The next value's head: a map's or an array's length, its entries
+    /// next; a str; or another kind, passed over whole.
+    pub(crate) fn head(&mut self) -> Option<Head<'a>> {
+        let r = &mut self.0;
+        let start = r.i;
+        let c = r.u8()?;
+        Some(match c {
+            0x80..=0x8f => Head::Map(usize::from(c & 0x0f)),
+            0xde => Head::Map(r.len16()?),
+            0xdf => Head::Map(r.len32()?),
+            0x90..=0x9f => Head::Array(usize::from(c & 0x0f)),
+            0xdc => Head::Array(r.len16()?),
+            0xdd => Head::Array(r.len32()?),
+            0xa0..=0xbf | 0xd9..=0xdb => {
+                r.i = start;
+                Head::Str(r.key()?)
+            }
+            _ => {
+                r.i = start;
+                r.skip(0)?;
+                Head::Other
+            }
+        })
+    }
+
+    /// Passes over the next value whole.
+    pub(crate) fn skip(&mut self) -> Option<()> {
+        self.0.skip(0)
+    }
+}
+
 struct Reader<'a> {
     b: &'a [u8],
     i: usize,
@@ -386,6 +441,114 @@ impl<'a> Reader<'a> {
             // 0xc0, a nil, which no host sends, and 0xc1, which is no type.
             0xc0 | 0xc1 => None,
         }
+    }
+
+    /// As [`Reader::value`], making nothing: what it refuses, this does.
+    fn skip(&mut self, depth: usize) -> Option<()> {
+        let c = self.u8()?;
+        let n = match c {
+            0x00..=0x7f | 0xc2 | 0xc3 | 0xe0..=0xff => return Some(()),
+            0x80..=0x8f => return self.skip_map(depth, usize::from(c & 0x0f)),
+            0x90..=0x9f => return self.skip_array(depth, usize::from(c & 0x0f)),
+            0xa0..=0xbf => return self.skip_str(usize::from(c & 0x1f)),
+            0xc4 => usize::from(self.u8()?),
+            0xc5 => self.len16()?,
+            0xc6 => self.len32()?,
+            0xc7 => {
+                let n = self.u8()?;
+                return self.ext(usize::from(n)).map(drop);
+            }
+            0xc8 => {
+                let n = self.len16()?;
+                return self.ext(n).map(drop);
+            }
+            0xc9 => {
+                let n = self.len32()?;
+                return self.ext(n).map(drop);
+            }
+            0xca => 4,
+            0xcb => 8,
+            0xcc => 1,
+            0xcd => 2,
+            0xce => 4,
+            0xcf => return Self::int(i128::from(u64::from_be_bytes(self.be()?))).map(drop),
+            0xd0 => 1,
+            0xd1 => 2,
+            0xd2 => 4,
+            0xd3 => return Self::int(i128::from(i64::from_be_bytes(self.be()?))).map(drop),
+            0xd4 => return self.ext(1).map(drop),
+            0xd5 => return self.ext(2).map(drop),
+            0xd6 => return self.ext(4).map(drop),
+            0xd7 => return self.ext(8).map(drop),
+            0xd8 => return self.ext(16).map(drop),
+            0xd9 => {
+                let n = self.u8()?;
+                return self.skip_str(usize::from(n));
+            }
+            0xda => {
+                let n = self.len16()?;
+                return self.skip_str(n);
+            }
+            0xdb => {
+                let n = self.len32()?;
+                return self.skip_str(n);
+            }
+            0xdc => {
+                let n = self.len16()?;
+                return self.skip_array(depth, n);
+            }
+            0xdd => {
+                let n = self.len32()?;
+                return self.skip_array(depth, n);
+            }
+            0xde => {
+                let n = self.len16()?;
+                return self.skip_map(depth, n);
+            }
+            0xdf => {
+                let n = self.len32()?;
+                return self.skip_map(depth, n);
+            }
+            0xc0 | 0xc1 => return None,
+        };
+        // A bin, or a number's bytes.
+        self.take(n).map(drop)
+    }
+
+    fn skip_str(&mut self, n: usize) -> Option<()> {
+        std::str::from_utf8(self.take(n)?).ok().map(drop)
+    }
+
+    fn skip_array(&mut self, depth: usize, n: usize) -> Option<()> {
+        let n = self.open(depth, n, 1)?;
+        for _ in 0..n {
+            self.skip(depth + 1)?;
+        }
+        Some(())
+    }
+
+    fn skip_map(&mut self, depth: usize, n: usize) -> Option<()> {
+        // As `map` checks for a key given twice.
+        const SCAN: usize = 16;
+        let n = self.open(depth, n, 2)?;
+        let mut small: [&str; SCAN] = [""; SCAN];
+        let mut given = (n > SCAN).then(std::collections::HashSet::new);
+        for i in 0..n {
+            let k = self.key()?;
+            let again = match &mut given {
+                Some(given) => !given.insert(k),
+                None => {
+                    let again = small[..i].contains(&k);
+                    small[i] = k;
+                    again
+                }
+            };
+            if again {
+                return None;
+            }
+            self.skip(depth + 1)?;
+        }
+        Some(())
     }
 }
 

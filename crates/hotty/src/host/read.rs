@@ -119,64 +119,101 @@ pub fn hit_of(m: &Message) -> Result<Hit, Error> {
 /// `start` or `end`, or `scroll` has no scroll action. A `v` an op does not take is dropped, and so is a key
 /// the table does not name.
 pub fn delta_of(m: &Message) -> Result<Vec<Op>, Error> {
-    let Some(Value::Map(root)) = map_of(m) else {
-        return Err(invalid(m, "the delta's body does not decode", None));
+    use msgpack::Head;
+    // The body is checked whole, then walked in place: an op's strs are
+    // copied once, into it.
+    let mut w = msgpack::Walk::new(&m.payload);
+    let root = match msgpack::valid(&m.payload).then(|| w.head()).flatten() {
+        Some(Head::Map(n)) => n,
+        _ => return Err(invalid(m, "the delta's body does not decode", None)),
     };
-    // The tree is this call's: its strs move into the ops.
-    let ops = match root.into_iter().find(|(k, _)| k == "ops") {
-        Some((_, Value::Array(a))) if !a.is_empty() => a,
-        Some((_, Value::Array(_))) => return Err(invalid(m, "the delta has no ops", None)),
-        _ => return Err(invalid(m, "the delta's body is not {\"ops\": [op]}", None)),
-    };
-    let mut out = Vec::with_capacity(ops.len());
-    for (i, o) in ops.into_iter().enumerate() {
+    let not_ops = || invalid(m, "the delta's body is not {\"ops\": [op]}", None);
+    let mut count = None;
+    for _ in 0..root {
+        let Some(Head::Str(k)) = w.head() else {
+            return Err(not_ops());
+        };
+        if k != "ops" {
+            w.skip().ok_or_else(not_ops)?;
+            continue;
+        }
+        count = match w.head() {
+            Some(Head::Array(0)) => return Err(invalid(m, "the delta has no ops", None)),
+            Some(Head::Array(n)) => Some(n),
+            _ => return Err(not_ops()),
+        };
+        break;
+    }
+    let count = count.ok_or_else(not_ops)?;
+    let mut out = Vec::with_capacity(count);
+    for i in 0..count {
         let at = |detail: String| invalid(m, detail, Some(i));
-        let Value::Map(entries) = o else {
+        let Some(Head::Map(n)) = w.head() else {
             return Err(at(format!("op {i} is not a map")));
         };
-        // op, t, k and v; a key the table does not name is dropped.
-        let mut fields: [Option<Value>; 4] = Default::default();
-        for (k, v) in entries {
-            let slot = match k.as_str() {
+        // op, t, k and v, each a str or not; a key the table does not name
+        // is passed over.
+        let mut fields: [Option<Option<&str>>; 4] = [None; 4];
+        for _ in 0..n {
+            let Some(Head::Str(k)) = w.head() else {
+                return Err(at(format!("op {i} is not a map")));
+            };
+            let slot = match k {
                 "op" => 0,
                 "t" => 1,
                 "k" => 2,
                 "v" => 3,
-                _ => continue,
+                _ => {
+                    w.skip().ok_or_else(|| at(format!("op {i} is not a map")))?;
+                    continue;
+                }
             };
-            fields[slot] = Some(v);
+            let entries = match w.head() {
+                Some(Head::Str(v)) => {
+                    fields[slot] = Some(Some(v));
+                    continue;
+                }
+                Some(Head::Map(n)) => 2 * n,
+                Some(Head::Array(n)) => n,
+                _ => 0,
+            };
+            // Not a str: its entries, if any, are passed over, and the
+            // fields checked in their order below.
+            for _ in 0..entries {
+                w.skip().ok_or_else(|| at(format!("op {i} is not a map")))?;
+            }
+            fields[slot] = Some(None);
         }
         let [op, t, k, v] = fields;
-        let field = |name: &str, f: Option<Value>| match f {
-            None => Ok(None),
-            Some(Value::Str(s)) => Ok(Some(s)),
-            Some(_) => Err(at(format!("op {i}: {name} is not a str"))),
-        };
+        // A field absent, a str, or (Err) something else.
+        fn str_of(f: Option<Option<&str>>) -> Result<Option<&str>, ()> {
+            f.map_or(Ok(None), |s| s.map(Some).ok_or(()))
+        }
+        let field =
+            |name: &str, f| str_of(f).map_err(|()| at(format!("op {i}: {name} is not a str")));
         let name = field("op", op)?.ok_or_else(|| at(format!("op {i} names no op")))?;
-        if !OPS.contains(&name.as_str()) {
+        if !OPS.contains(&name) {
             return Err(at(format!("op {i}: unknown op {name}")));
         }
         let (t, k, v) = (field("t", t)?, field("k", k)?, field("v", v)?);
-        if !matches!(name.as_str(), "morph" | "scroll") && t.as_deref().is_none_or(str::is_empty) {
+        if !matches!(name, "morph" | "scroll") && t.is_none_or(str::is_empty) {
             return Err(at(format!("op {i}: {name} needs t")));
         }
-        if matches!(name.as_str(), "attr" | "unattr" | "var")
-            && k.as_deref().is_none_or(str::is_empty)
-        {
+        if matches!(name, "attr" | "unattr" | "var") && k.is_none_or(str::is_empty) {
             return Err(at(format!("op {i}: {name} needs k")));
         }
-        let v = v.filter(|_| !matches!(name.as_str(), "remove" | "unattr"));
-        if name == "reveal" && v.as_deref().is_some_and(|v| !matches!(v, "start" | "end")) {
+        let v = v.filter(|_| !matches!(name, "remove" | "unattr"));
+        if name == "reveal" && v.is_some_and(|v| !matches!(v, "start" | "end")) {
             return Err(at(format!("op {i}: reveal takes start, end or nothing")));
         }
-        if name == "scroll" && !v.as_deref().is_some_and(crate::keys::is_scroll) {
+        if name == "scroll" && !v.is_some_and(crate::keys::is_scroll) {
             return Err(at(format!("op {i}: scroll needs a scroll action")));
         }
         out.push(Op {
-            op: name,
-            target: t.unwrap_or_default(),
-            key: k.unwrap_or_default(),
-            value: v,
+            op: name.to_string(),
+            target: t.unwrap_or_default().to_string(),
+            key: k.unwrap_or_default().to_string(),
+            value: v.map(str::to_string),
         });
     }
     Ok(out)
@@ -539,4 +576,185 @@ pub fn cursor_below(rows: u32) -> String {
     let mut s = "\x1bD".repeat(rows as usize);
     s.push('\r');
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::msgpack::Writer;
+
+    /// The delta reader as it was, on the decoded tree: the walk must
+    /// give the same ops and refuse with the same error.
+    fn delta_of_tree(m: &Message) -> Result<Vec<Op>, Error> {
+        let Some(Value::Map(root)) = map_of(m) else {
+            return Err(invalid(m, "the delta's body does not decode", None));
+        };
+        // The tree is this call's: its strs move into the ops.
+        let ops = match root.into_iter().find(|(k, _)| k == "ops") {
+            Some((_, Value::Array(a))) if !a.is_empty() => a,
+            Some((_, Value::Array(_))) => return Err(invalid(m, "the delta has no ops", None)),
+            _ => return Err(invalid(m, "the delta's body is not {\"ops\": [op]}", None)),
+        };
+        let mut out = Vec::with_capacity(ops.len());
+        for (i, o) in ops.into_iter().enumerate() {
+            let at = |detail: String| invalid(m, detail, Some(i));
+            let Value::Map(entries) = o else {
+                return Err(at(format!("op {i} is not a map")));
+            };
+            // op, t, k and v; a key the table does not name is dropped.
+            let mut fields: [Option<Value>; 4] = Default::default();
+            for (k, v) in entries {
+                let slot = match k.as_str() {
+                    "op" => 0,
+                    "t" => 1,
+                    "k" => 2,
+                    "v" => 3,
+                    _ => continue,
+                };
+                fields[slot] = Some(v);
+            }
+            let [op, t, k, v] = fields;
+            let field = |name: &str, f: Option<Value>| match f {
+                None => Ok(None),
+                Some(Value::Str(s)) => Ok(Some(s)),
+                Some(_) => Err(at(format!("op {i}: {name} is not a str"))),
+            };
+            let name = field("op", op)?.ok_or_else(|| at(format!("op {i} names no op")))?;
+            if !OPS.contains(&name.as_str()) {
+                return Err(at(format!("op {i}: unknown op {name}")));
+            }
+            let (t, k, v) = (field("t", t)?, field("k", k)?, field("v", v)?);
+            if !matches!(name.as_str(), "morph" | "scroll")
+                && t.as_deref().is_none_or(str::is_empty)
+            {
+                return Err(at(format!("op {i}: {name} needs t")));
+            }
+            if matches!(name.as_str(), "attr" | "unattr" | "var")
+                && k.as_deref().is_none_or(str::is_empty)
+            {
+                return Err(at(format!("op {i}: {name} needs k")));
+            }
+            let v = v.filter(|_| !matches!(name.as_str(), "remove" | "unattr"));
+            if name == "reveal" && v.as_deref().is_some_and(|v| !matches!(v, "start" | "end")) {
+                return Err(at(format!("op {i}: reveal takes start, end or nothing")));
+            }
+            if name == "scroll" && !v.as_deref().is_some_and(crate::keys::is_scroll) {
+                return Err(at(format!("op {i}: scroll needs a scroll action")));
+            }
+            out.push(Op {
+                op: name,
+                target: t.unwrap_or_default(),
+                key: k.unwrap_or_default(),
+                value: v,
+            });
+        }
+        Ok(out)
+    }
+
+    fn message(payload: Vec<u8>) -> Message {
+        Message::new([("a", "delta"), ("s", "x")].into_iter().collect(), payload)
+    }
+
+    fn bodies() -> Vec<Vec<u8>> {
+        let body = |f: &dyn Fn(&mut Writer)| {
+            let mut w = Writer::new();
+            f(&mut w);
+            w.finish()
+        };
+        vec![
+            body(&|w| {
+                w.map(1);
+                w.str("ops");
+                w.array(3);
+                w.map(4);
+                w.kv_str("op", "var");
+                w.kv_str("t", "m1");
+                w.kv_str("k", "t");
+                w.kv_str("v", "translate(1px, 2px)");
+                w.map(3);
+                w.kv_str("v", "start");
+                w.kv_str("t", "list");
+                w.kv_str("op", "reveal");
+                w.map(2);
+                w.kv_str("op", "remove");
+                w.kv_str("t", "gone");
+            }),
+            body(&|w| {
+                w.map(2);
+                w.str("x");
+                w.array(2);
+                w.int(1);
+                w.bool(true);
+                w.str("ops");
+                w.array(2);
+                w.map(3);
+                w.str("t");
+                w.int(5);
+                w.str("op");
+                w.str("attr");
+                w.str("extra");
+                w.map(1);
+                w.kv_str("a", "b");
+                w.map(2);
+                w.kv_str("op", "morph");
+                w.str("v");
+                w.array(1);
+                w.float(1.5);
+            }),
+            body(&|w| {
+                w.map(1);
+                w.str("ops");
+                w.array(0);
+            }),
+            body(&|w| {
+                w.map(1);
+                w.str("ops");
+                w.str("no");
+            }),
+            body(&|w| {
+                w.array(1);
+                w.int(1);
+            }),
+        ]
+    }
+
+    #[test]
+    fn the_walk_reads_and_refuses_as_the_tree_does() {
+        let mut seed = 0x2545_f491_4f6c_dd1du64;
+        let mut rand = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            seed
+        };
+        let mut checked = 0;
+        for b in bodies() {
+            let mut cases = vec![b.clone()];
+            for _ in 0..4000 {
+                let mut m = b.clone();
+                for _ in 0..1 + rand() % 3 {
+                    let at = (rand() as usize) % (m.len() + 1);
+                    match rand() % 3 {
+                        0 if at < m.len() => m[at] = rand() as u8,
+                        1 if at < m.len() => {
+                            m.remove(at);
+                        }
+                        _ => m.insert(at, rand() as u8),
+                    }
+                }
+                cases.push(m);
+            }
+            for c in cases {
+                assert_eq!(
+                    msgpack::valid(&c),
+                    msgpack::read(&c).is_some(),
+                    "valid vs read: {c:02x?}"
+                );
+                let m = message(c.clone());
+                assert_eq!(delta_of(&m), delta_of_tree(&m), "{c:02x?}");
+                checked += 1;
+            }
+        }
+        assert!(checked > 20_000);
+    }
 }
