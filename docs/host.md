@@ -126,3 +126,11 @@ of a relayed surface on the alternate screen with mouse tracking off,
 drop wheels along an axis the surface's document scrolls. Otherwise
 pass the wheel on. The surface placement and the document's `scroll`
 value supply the information for the decision (SDK.md §4.5, SPEC §5.3).
+
+A relay that answers a pane's program in 0.9 while its terminal speaks
+0.10 passes the terminal's events on as they come, but for two (SPEC §15):
+it sends the `pointer` event only to a program whose session has it, and
+for a 0.9 program it drops every drag whose `finger` is above 0, so the
+program hears one finger's drag at a time. A multiplexer also sends each
+pane's program its own `pointer` event, for input in that pane, before
+what the input made (SPEC §9).
