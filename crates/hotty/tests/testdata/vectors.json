@@ -1,6 +1,6 @@
 {
- "version": "0.9",
- "protocol": "SPEC.md version 0.9",
+ "version": "0.10",
+ "protocol": "SPEC.md version 0.10",
  "vectors": [
   {
    "name": "a=q answers ok and echoes n",
@@ -9,7 +9,7 @@
      "send": {
       "a": "q",
       "n": "7",
-      "v": "0.9"
+      "v": "0.10"
      },
      "reply": {
       "a": "ok",
@@ -20,20 +20,20 @@
    ]
   },
   {
-   "name": "a host answers a query in the highest version it shares with the program, whatever the order the query lists them in, and its capabilities name it (SPEC \u00a74)",
+   "name": "a host answers a query in the highest version it shares with the program, whatever the order the query lists them in, compared as numbers (0.10 after 0.9), and its capabilities name it (SPEC \u00a74)",
    "steps": [
     {
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.9,99.0"
+      "v": "0.10,99.0"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -41,14 +41,14 @@
      "send": {
       "a": "q",
       "n": "2",
-      "v": "99.0,0.9"
+      "v": "99.0,0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "2",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -56,21 +56,36 @@
      "send": {
       "a": "q",
       "n": "3",
-      "v": "0.8,0.9"
+      "v": "0.9,0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "3",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "q",
+      "n": "4",
+      "v": "0.10,0.9"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "4",
+      "body": {
+       "v": "0.10"
       }
      }
     }
    ]
   },
   {
-   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: a 0.7 program meets a 0.9 host so, and versions compare as numbers, so 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
+   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: an 0.8 program meets a 0.10 host so, and versions compare as numbers, so 0.1 is not 0.10, 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
    "steps": [
     {
      "send": {
@@ -153,12 +168,25 @@
      "send": {
       "a": "q",
       "n": "7",
-      "v": ""
+      "v": "0.8"
      },
      "reply": {
       "a": "err",
       "re": "q",
       "n": "7",
+      "code": "EVERSION"
+     }
+    },
+    {
+     "send": {
+      "a": "q",
+      "n": "8",
+      "v": ""
+     },
+     "reply": {
+      "a": "err",
+      "re": "q",
+      "n": "8",
       "code": "EVERSION"
      }
     },
@@ -172,23 +200,23 @@
    ]
   },
   {
-   "name": "a host that speaks 0.8 as well answers a program that speaks it in 0.8, whatever else the query lists, and its capabilities name it (SPEC \u00a74, \u00a715)",
+   "name": "a host that speaks 0.9 as well answers a program that speaks it in 0.9, whatever else the query lists, and its capabilities name it (SPEC \u00a74, \u00a715)",
    "requires": [
-    "speaks-0.8"
+    "speaks-0.9"
    ],
    "steps": [
     {
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.8"
+      "v": "0.9"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.8"
+       "v": "0.9"
       }
      }
     },
@@ -196,14 +224,14 @@
      "send": {
       "a": "q",
       "n": "2",
-      "v": "0.7,0.8"
+      "v": "0.8,0.9"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "2",
       "body": {
-       "v": "0.8"
+       "v": "0.9"
       }
      }
     },
@@ -211,14 +239,14 @@
      "send": {
       "a": "q",
       "n": "3",
-      "v": "0.8,99.0"
+      "v": "0.9,99.0"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "3",
       "body": {
-       "v": "0.8"
+       "v": "0.9"
       }
      }
     },
@@ -226,7 +254,7 @@
      "send": {
       "a": "q",
       "n": "4",
-      "v": "0.7"
+      "v": "0.8"
      },
      "reply": {
       "a": "err",
@@ -244,7 +272,7 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.9"
+      "v": "0.10"
      },
      "reply": {
       "a": "ok",
@@ -289,7 +317,7 @@
      "send": {
       "a": "q",
       "n": "5",
-      "v": "0.9",
+      "v": "0.10",
       "late": "1"
      },
      "reply": {
@@ -1125,7 +1153,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -1219,7 +1248,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1414,7 +1444,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1447,7 +1478,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1491,7 +1523,8 @@
        "t": "b",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1708,7 +1741,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1742,7 +1776,8 @@
        "t": null,
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "cut": true
        }
       }
      ]
@@ -1775,7 +1810,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1794,7 +1830,8 @@
        "t": null,
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "cut": true
        }
       }
      ]
@@ -1812,7 +1849,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2199,7 +2237,8 @@
        "detail": {
         "c": 4,
         "r": 0,
-        "x": 1
+        "x": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2421,7 +2460,8 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "y": 1
+        "y": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2508,7 +2548,8 @@
        "t": "bad",
        "detail": {
         "c": 1,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2579,7 +2620,8 @@
        "t": "card",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2735,7 +2777,8 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 5
+        "r": 5,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2762,7 +2805,8 @@
          "r": 5,
          "w": 6,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -2845,7 +2889,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -4257,7 +4302,8 @@
        "t": "h",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -5286,7 +5332,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -5477,7 +5524,8 @@
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       },
       {
@@ -5486,7 +5534,9 @@
        "t": "h",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
        }
       }
      ]
@@ -5506,7 +5556,8 @@
        "t": "n",
        "detail": {
         "c": 6,
-        "r": 1
+        "r": 1,
+        "finger": 0
        }
       }
      ]
@@ -5526,7 +5577,8 @@
        "t": "h",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "finger": 0
        }
       }
      ]
@@ -5540,7 +5592,8 @@
        "t": "h",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "finger": 0
        }
       },
       {
@@ -5553,7 +5606,8 @@
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       }
      ]
@@ -5626,7 +5680,8 @@
          "r": 1,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       }
      ]
@@ -10989,7 +11044,7 @@
    ]
   },
   {
-   "name": "click and press report area: the cells the element's border box covers, from the surface's top left cell; a press with no id has none",
+   "name": "click and press report area: the cells the element's border box covers, from the surface's top left cell; a press with no id has no area, only the kind of pointer",
    "steps": [
     {
      "send": {
@@ -11028,7 +11083,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11047,7 +11103,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11071,7 +11128,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11089,7 +11147,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11110,7 +11169,9 @@
        "e": "press",
        "s": "x",
        "t": null,
-       "detail": null
+       "detail": {
+        "pointer": "mouse"
+       }
       }
      ]
     },
@@ -11160,7 +11221,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11188,7 +11250,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11206,7 +11269,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11258,7 +11322,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11308,7 +11373,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11343,7 +11409,8 @@
          "h": 3
         },
         "c": 7,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11379,7 +11446,8 @@
         },
         "c": 4,
         "r": 1,
-        "mods": 8
+        "mods": 8,
+        "pointer": "mouse"
        }
       }
      ],
@@ -11427,7 +11495,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11595,7 +11664,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11674,7 +11744,8 @@
          "h": 3
         },
         "c": 7,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11706,7 +11777,8 @@
          "h": 1
         },
         "c": 1,
-        "r": 4
+        "r": 4,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11762,7 +11834,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11813,7 +11886,8 @@
          "h": 1
         },
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11887,7 +11961,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "touch"
        }
       }
      ]
@@ -11920,7 +11995,8 @@
          "h": 1
         },
         "c": 1,
-        "r": 4
+        "r": 4,
+        "pointer": "touch"
        }
       }
      ]
@@ -11951,7 +12027,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       }
      ]
@@ -13236,7 +13313,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13328,7 +13406,8 @@
          "h": 1
         },
         "c": 9,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -13395,7 +13474,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13444,7 +13524,8 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -13551,7 +13632,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13580,7 +13662,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13624,7 +13707,8 @@
        "t": "g",
        "detail": {
         "c": 2,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -13882,7 +13966,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ],
@@ -14016,7 +14101,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ],
@@ -14094,7 +14180,8 @@
          "h": 1
         },
         "c": 5,
-        "r": 4
+        "r": 4,
+        "pointer": "mouse"
        }
       }
      ],
@@ -14152,7 +14239,8 @@
        "t": "g",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ],
@@ -14208,7 +14296,8 @@
          "h": 1
         },
         "c": 5,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ],
@@ -14400,7 +14489,8 @@
        "detail": {
         "button": 1,
         "c": 6,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14542,7 +14632,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       },
       {
@@ -14551,7 +14642,8 @@
        "t": "n",
        "detail": {
         "c": 3,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14600,7 +14692,8 @@
        "detail": {
         "button": 3,
         "c": 1,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14672,7 +14765,8 @@
         "button": 1,
         "c": 4,
         "r": 0,
-        "x": 1
+        "x": 1,
+        "pointer": "mouse"
        }
       },
       {
@@ -14749,7 +14843,8 @@
        "detail": {
         "button": 1,
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14890,7 +14985,8 @@
        "detail": {
         "button": 2,
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14932,7 +15028,8 @@
          "h": 1
         },
         "c": 13,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -15018,7 +15115,8 @@
          "h": 3
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "touch"
        }
       }
      ]
@@ -15079,7 +15177,8 @@
          "h": 3
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ],
@@ -15140,7 +15239,8 @@
          "h": 1
         },
         "c": 3,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -15244,7 +15344,8 @@
          "h": 3
         },
         "c": 18,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -15860,7 +15961,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -15914,7 +16016,8 @@
          "r": 2,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16044,7 +16147,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16075,7 +16179,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16115,7 +16220,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16146,7 +16252,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16211,7 +16318,8 @@
          "r": 0,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16251,7 +16359,8 @@
          "r": 0,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16282,7 +16391,8 @@
          "r": 0,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16365,7 +16475,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16396,7 +16507,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16427,7 +16539,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16467,7 +16580,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16507,7 +16621,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16538,7 +16653,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16621,7 +16737,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16679,7 +16796,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16900,7 +17018,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16931,7 +17050,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16968,7 +17088,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17005,7 +17126,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17168,7 +17290,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17225,7 +17348,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17257,7 +17381,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17306,7 +17431,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17347,7 +17473,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -22467,7 +22594,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -23754,7 +23882,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25421,7 +25550,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25466,7 +25596,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25532,7 +25663,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25749,7 +25881,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25774,7 +25907,8 @@
          "w": 3,
          "h": 1
         },
-        "count": 2
+        "count": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25804,7 +25938,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25829,7 +25964,8 @@
          "w": 3,
          "h": 1
         },
-        "count": 2
+        "count": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25851,7 +25987,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25899,7 +26036,8 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25926,7 +26064,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25941,7 +26080,8 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25970,7 +26110,8 @@
          "w": 4,
          "h": 1
         },
-        "count": 2
+        "count": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -27046,7 +27187,8 @@
          "r": 0,
          "w": 30,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -27083,7 +27225,8 @@
          "r": 0,
          "w": 30,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -27142,7 +27285,9 @@
        "e": "press",
        "s": "x",
        "t": null,
-       "detail": null
+       "detail": {
+        "pointer": "mouse"
+       }
       }
      ]
     },
@@ -27600,7 +27745,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       },
       {
@@ -27624,7 +27770,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -27931,7 +28078,8 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -28142,7 +28290,8 @@
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       },
       {
@@ -28151,7 +28300,9 @@
        "t": "h",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
        }
       }
      ]
@@ -28165,7 +28316,8 @@
        "t": "h",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "finger": 0
        }
       }
      ]
@@ -28508,7 +28660,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -28570,7 +28723,8 @@
          "w": 3,
          "h": 2
         },
-        "mods": 1
+        "mods": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -28593,7 +28747,8 @@
          "w": 3,
          "h": 2
         },
-        "mods": 3
+        "mods": 3,
+        "pointer": "mouse"
        }
       }
      ]
@@ -28611,7 +28766,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -28629,7 +28785,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -30072,6 +30229,1960 @@
      }
     }
    ]
+  },
+  {
+   "name": "the pointer event, asked for by the query, comes first before what a press makes, the first time and then only when the kind changes; a move alone, a second press and a wheel of the same kind send none, and a press's and a click's detail carry the kind (SPEC \u00a79)",
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.10"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.10"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "the pointer event follows the kind: a touch sends it at the touch, before the tap's press and click, which carry touch; a mouse's press sends it again, and a touch that scrolls the terminal is a touch too (SPEC \u00a79)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.10"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.10"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "each finger drags on its own, beside another's drag, each event with its finger, the lowest no finger down holds: a finger that touches once the first has lifted is 0 again (SPEC \u00a79.1)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a</i><i id=a2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a2</i><i id=b data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b</i><i id=b2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b2</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "c": 1,
+        "r": 2,
+        "pointer": "touch",
+        "finger": 1
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      5,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "a2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      5,
+      2
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "b2",
+       "detail": {
+        "c": 5,
+        "r": 2,
+        "finger": 1
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "a2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 2,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 2,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "b2",
+       "detail": {
+        "c": 5,
+        "r": 2,
+        "finger": 1
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 2,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 3,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a second finger that lifts before the slop while another drags is a tap: the host makes its press and its click, and the drag goes on; a finger that would pan beside a drag does nothing, and reaches no terminal (SPEC \u00a79.1)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=j data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">j</i><i id=j2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">j2</i><i id=fire data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">fire</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "j",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 5,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "j",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "fire",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 2,
+         "w": 5,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "fire",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 2,
+         "w": 5,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      5,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "j2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "j2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two fingers on an element with gesture: gesturestart at the centre where both touched once one passes the slop, gesture with the spread's scale and the centre now, a third finger joins and leaves with nothing jumping, gestureend with the last values when fewer than two are left, and nothing more until every finger lifts (SPEC \u00a79.8)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=g data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h));touch-action:none\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      2,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      4,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 4,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 2,
+     "s": "x",
+     "at": [
+      9,
+      1
+     ],
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 3
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 2,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 4,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 4,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      2,
+      2
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a gesture's angle is the turn since the start in degrees, clockwise, counted on through it: two fingers turned half a turn at the same spread read 180 (SPEC \u00a79.8)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=g data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(11*var(--hotty-cell-h));touch-action:none\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "14",
+      "r": "12",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      8,
+      4
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      10,
+      6
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 7,
+        "r": 3,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 8,
+        "r": 4,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      6
+     ],
+     "terminal": false
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      10
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a gesture takes over a first finger's drag: its dragend comes with no t, the last cell and cut, before gesturestart, and its lift later makes no click; a second finger that lifts before the slop is a tap, a click, and the drag goes on to its own dragend and click (SPEC \u00a79.1, \u00a79.8)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=bd data-on=\"drag gesture click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h));touch-action:none\">bd</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      7,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      9,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "finger": 0,
+        "cut": true
+       }
+      },
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "scale": 1.5,
+        "angle": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "scale": 1.5,
+        "angle": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      7,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 12,
+         "h": 3
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      5,
+      1
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "finger": 0
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 12,
+         "h": 3
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a touchpad's pinch over an element with gesture is a gesture of two fingers and the mouse's kind, from the platform's begin to its end, with no slop, its centre at the pointer; over any other element it is the host's (SPEC \u00a79.8)",
+   "requires": [
+    "pinch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=cv data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i><i id=o style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">o</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 1.5,
+     "angle": 0.0,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 1.5,
+        "angle": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 0.5,
+     "angle": 30.0,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 0.5,
+        "angle": 30.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 0.5,
+        "angle": 30.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": []
+    },
+    {
+     "pinch": "update",
+     "scale": 2.0,
+     "angle": 0.0,
+     "events": []
+    },
+    {
+     "pinch": "end",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a touchpad's pinch pans as it zooms where the platform says how its fingers move: the centre moves with them (SPEC \u00a79.8)",
+   "requires": [
+    "pinch",
+    "pinch-pan"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=cv data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i><i id=o style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">o</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 0,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 2.0,
+     "angle": 0.0,
+     "by": [
+      4,
+      1
+     ],
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 7,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 7,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a wheel over an element with wheel is its own: nothing scrolls or reaches the terminal, and wheel carries the CSS pixels it would have scrolled, the pointer's cell and step, the modifiers, Ctrl included, the mouse's kind, and whether the device scrolls by pixels; over any other element the wheel is the terminal's (SPEC \u00a79.9)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=cv data-on=wheel data-steps=\"0 4\" style=\"left:0;top:0;width:calc(10*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i><i id=n style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">n</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "10",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      2
+     ],
+     "precise": true,
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "pointer": "mouse",
+        "precise": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      -1
+     ],
+     "precise": false,
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": -1.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "pointer": "mouse",
+        "precise": false
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      2,
+      0
+     ],
+     "precise": true,
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 2.0,
+        "dy": 0.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "pointer": "mouse",
+        "precise": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "precise": true,
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 1.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "mods": 4,
+        "pointer": "mouse",
+        "precise": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a first move as far across as down drags where the touch-action allows no pan along either axis, and pans where it allows one (SPEC \u00a79.1)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}div,i{position:absolute;display:block}div{top:0;width:calc(8*var(--hotty-cell-w));height:calc(4*var(--hotty-cell-w))}</style><div id=cv data-on=drag style=\"left:0;touch-action:none\"><i id=a style=\"left:calc(1*var(--hotty-cell-w));top:calc(0.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i><i id=b style=\"left:calc(3*var(--hotty-cell-w));top:calc(2.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i></div><div id=pn data-on=drag style=\"left:calc(9*var(--hotty-cell-w));touch-action:pan-y\"><i id=a2 style=\"left:calc(1*var(--hotty-cell-w));top:calc(0.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i><i id=b2 style=\"left:calc(3*var(--hotty-cell-w));top:calc(2.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i></div>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "18",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": "b",
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": "a2",
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": "b2",
+     "terminal": true,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "in a 0.9 session the events are 0.9's: no pointer event and no kind in a press's or a click's detail, and wheel in data-on is not read, so the wheel goes on to the terminal (SPEC \u00a715; HOST.md \u00a75)",
+   "requires": [
+    "speaks-0.9"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.9"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.9"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i><i id=cv data-on=\"wheel gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">cv</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "cv",
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "in a 0.9 session a touch's drag is 0.9's: no finger in its events, and a second finger ends it, with no t and no cut (SPEC \u00a715; HOST.md \u00a75)",
+   "requires": [
+    "speaks-0.9",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.9"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.9"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a</i><i id=a2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a2</i><i id=b data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b</i><i id=b2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b2</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      2
+     ],
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 3,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    }
+   ]
   }
  ],
  "wire": [
@@ -30159,7 +32270,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.8,0.9"
+       "v": "0.9,0.10"
       }
      }
     },
@@ -30183,7 +32294,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.8,0.9",
+       "v": "0.9,0.10",
        "late": "1"
       }
      }
@@ -32462,11 +34573,11 @@
   {
    "name": "the reply to q carries the capabilities, the cell's size in CSS pixels as the host sends it",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;h6F2ozAuOadjZWxsY3NzgqF3y0AgAAAAAAAAoWjLQDAAAAAAAAClc2NhbGXLQAAAAAAAAACmc2NoZW1lpWxpZ2h0pmxpbWl0c4Koc3VyZmFjZXNAqXJlc291cmNlc84BAAAAo25ldIGnaW1nLXNyY5GzaHR0cHM6Ly9leGFtcGxlLmNvbaRob3N0oXg=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;h6F2pDAuMTCnY2VsbGNzc4Khd8tAIAAAAAAAAKFoy0AwAAAAAAAApXNjYWxly0AAAAAAAAAApnNjaGVtZaVsaWdodKZsaW1pdHOCqHN1cmZhY2VzQKlyZXNvdXJjZXPOAQAAAKNuZXSBp2ltZy1zcmORs2h0dHBzOi8vZXhhbXBsZS5jb22kaG9zdKF4\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "cellcss": {
       "w": 8.0,
       "h": 16.0
@@ -32502,7 +34613,7 @@
       "n": 1
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "cell_css": {
        "w": 8.0,
        "h": 16.0
@@ -32530,11 +34641,11 @@
   {
    "name": "capabilities: features, and the host's version",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;hKF2ozAuOahmZWF0dXJlc5GrcGFzc3Rocm91Z2ikaG9zdKtob3R0eS1ibGl0eqd2ZXJzaW9upjAuMC4xMA==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTCoZmVhdHVyZXORq3Bhc3N0aHJvdWdopGhvc3SraG90dHktYmxpdHqndmVyc2lvbqYwLjAuMTA=\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "passthrough"
      ],
@@ -32554,7 +34665,7 @@
       "re": "q"
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "features": [
        "passthrough"
       ],
@@ -32571,16 +34682,16 @@
   {
    "name": "a capability of another type: the capabilities do not decode, and the reply stands (SDK.md \u00a73.9)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOaVzY2FsZaEy\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOahmZWF0dXJlc5KlY2xpY2sD\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTClc2NhbGWhMg==\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWNsaWNrAw==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "scale": "2"
     },
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "click",
       3
@@ -32624,11 +34735,11 @@
   {
    "name": "fields a reader does not know are skipped, whatever their type: an array, a float, bin, a time, an extension no one defines (SDK.md \u00a72.7)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;haF2ozAuOaZmdXR1cmWBoXiUActABAAAAAAAAMPUBQChYsQCAP+hdNb/AAAAAKZzY2hlbWWlbGlnaHQ=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;haF2pDAuMTCmZnV0dXJlgaF4lAHLQAQAAAAAAADD1AUAoWLEAgD/oXTW/wAAAACmc2NoZW1lpWxpZ2h0\u001b\\"
    ],
    "bodies": [
     {
-     "hex": "85a176a3302e39a666757475726581a1789401cb4004000000000000c3d40500a162c40200ffa174d6ff00000000a6736368656d65a56c69676874"
+     "hex": "85a176a4302e3130a666757475726581a1789401cb4004000000000000c3d40500a162c40200ffa174d6ff00000000a6736368656d65a56c69676874"
     }
    ],
    "results": [
@@ -32643,7 +34754,7 @@
       "re": "q"
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -34440,7 +36551,7 @@
    ]
   },
   {
-   "name": "a press carries its element's area and the modifier keys; button, c and r are read where present, which only an 0.8 session's secondary press sends; a contextmenu carries its area, the pointer's cell and the modifier keys, with no cell from the menu key and no area without t; a cell or a button that is no int makes the body undecodable, and the detail is read as none (SPEC \u00a73.3, \u00a79; HOST.md \u00a75.2)",
+   "name": "a press carries its element's area and the modifier keys; button, c and r are read where present, as an 0.8 host sent them for its secondary press; a contextmenu carries its area, the pointer's cell and the modifier keys, with no cell from the menu key and no area without t; a cell or a button that is no int makes the body undecodable, and the detail is read as none (SPEC \u00a73.3, \u00a79)",
    "seqs": [
     "\u001b]7279;a=ev:s=f:e=press:t=row;gqRhcmVhhKFjAqFyAaF3CqFoA6Rtb2RzCA==\u001b\\",
     "\u001b]7279;a=ev:s=f:e=press:t=row;haZidXR0b24CpGFyZWGEoWMCoXIBoXcKoWgDoWMFoXICpG1vZHMB\u001b\\",
@@ -35210,88 +37321,88 @@
   {
    "name": "a body that holds, anywhere, what no host sends does not decode: a nil, a key that is not a string or is given twice in one map, a string that is not UTF-8, an int past 2^53 \u2212 1, a timestamp of another size, nanoseconds of a whole second, or seconds past 2^53 \u2212 1 (SDK.md \u00a73.9)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;g6F2ozAuOaZmdXR1cmXApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOaVzY2FsZcA=\u001b\\",
-    "\u001b]7279;a=ok:n=3:re=q;g6F2ozAuOaZmdXR1cmWBAaFhpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=4:re=q;g6F2ozAuOaZmdXR1cmWBxAF4oWGmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=5:re=q;g6F2ozAuOQGhYaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=6:re=q;g6F2ozAuOaZmdXR1cmWiwyimc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=7:re=q;g6F2ozAuOaZmdXR1cmWj7aCApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=8:re=q;g6F2ozAuOaLDKKFhpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=9:re=q;g6F2ozAuOaZmdXR1cmXPACAAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=10:re=q;g6F2ozAuOaZmdXR1cmXT/+AAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=11:re=q;g6F2ozAuOaZmdXR1cmWSzwAf////////0//gAAAAAAABpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=12:re=q;g6F2ozAuOaZmdXR1cmXV/wAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=13:re=q;g6F2ozAuOaZmdXR1cmXX/+5rKAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=14:re=q;g6F2ozAuOaZmdXR1cmXHDP8AAAAAACAAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=15:re=q;g6F2ozAuOaZmdXR1cmXHDP87msn/AAAAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=16:re=q;g6F2ozAuOaF2ozAuOaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=17:re=q;g6F2ozAuOaZmdXR1cmWCoWEBoWEBpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=18:re=q;g6F2ozAuOaVzY2FsZaF4pXNjYWxly0AAAAAAAAAA\u001b\\",
-    "\u001b]7279;a=ok:n=19:re=q;hKF2ozAuOaZmdXR1cmUB2QZmdXR1cmUCpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=20:re=q;g6F2ozAuOaZmdXR1cmWBoXajMC45pnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=1:re=q;g6F2pDAuMTCmZnV0dXJlwKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTClc2NhbGXA\u001b\\",
+    "\u001b]7279;a=ok:n=3:re=q;g6F2pDAuMTCmZnV0dXJlgQGhYaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=4:re=q;g6F2pDAuMTCmZnV0dXJlgcQBeKFhpnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=5:re=q;g6F2pDAuMTABoWGmc2NoZW1lpWxpZ2h0\u001b\\",
+    "\u001b]7279;a=ok:n=6:re=q;g6F2pDAuMTCmZnV0dXJlosMopnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=7:re=q;g6F2pDAuMTCmZnV0dXJlo+2ggKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=8:re=q;g6F2pDAuMTCiwyihYaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=9:re=q;g6F2pDAuMTCmZnV0dXJlzwAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=10:re=q;g6F2pDAuMTCmZnV0dXJl0//gAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=11:re=q;g6F2pDAuMTCmZnV0dXJlks8AH////////9P/4AAAAAAAAaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=12:re=q;g6F2pDAuMTCmZnV0dXJl1f8AAKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=13:re=q;g6F2pDAuMTCmZnV0dXJl1//uaygAAAAAAKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=14:re=q;g6F2pDAuMTCmZnV0dXJlxwz/AAAAAAAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=15:re=q;g6F2pDAuMTCmZnV0dXJlxwz/O5rJ/wAAAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=16:re=q;g6F2pDAuMTChdqQwLjEwpnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=17:re=q;g6F2pDAuMTCmZnV0dXJlgqFhAaFhAaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=18:re=q;g6F2pDAuMTClc2NhbGWheKVzY2FsZctAAAAAAAAAAA==\u001b\\",
+    "\u001b]7279;a=ok:n=19:re=q;hKF2pDAuMTCmZnV0dXJlAdkGZnV0dXJlAqZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=20:re=q;g6F2pDAuMTCmZnV0dXJlgaF2pDAuMTCmc2NoZW1lpWxpZ2h0\u001b\\",
     "\u001b]7279;a=ev:s=f:e=change:t=box;gqdjaGVja2VkwKV2YWx1ZaFh\u001b\\"
    ],
    "bodies": [
     {
-     "hex": "83a176a3302e39a6667574757265c0a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265c0a6736368656d65a56c69676874"
     },
     {
-     "hex": "82a176a3302e39a57363616c65c0"
+     "hex": "82a176a4302e3130a57363616c65c0"
     },
     {
-     "hex": "83a176a3302e39a66675747572658101a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a66675747572658101a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726581c40178a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726581c40178a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e3901a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e313001a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265a2c328a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265a2c328a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265a3eda080a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265a3eda080a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a2c328a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a2c328a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265cf0020000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265cf0020000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265d3ffe0000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265d3ffe0000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726592cf001fffffffffffffd3ffe0000000000001a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726592cf001fffffffffffffd3ffe0000000000001a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265d5ff0000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265d5ff0000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265d7ffee6b280000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265d7ffee6b280000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265c70cff000000000020000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265c70cff000000000020000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265c70cff3b9ac9ff0000000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265c70cff3b9ac9ff0000000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a176a3302e39a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a176a4302e3130a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726582a16101a16101a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726582a16101a16101a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a57363616c65a178a57363616c65cb4000000000000000"
+     "hex": "83a176a4302e3130a57363616c65a178a57363616c65cb4000000000000000"
     },
     {
-     "hex": "84a176a3302e39a666757475726501d90666757475726502a6736368656d65a56c69676874"
+     "hex": "84a176a4302e3130a666757475726501d90666757475726502a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726581a176a3302e39a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726581a176a4302e3130a6736368656d65a56c69676874"
     },
     {
      "hex": "82a7636865636b6564c0a576616c7565a161"
@@ -35464,7 +37575,7 @@
       "n": 11
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -35520,7 +37631,7 @@
       "n": 15
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -35589,7 +37700,7 @@
       "n": 20
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -35615,11 +37726,11 @@
    "seqs": [
     "\u001b]7279;a=ev:s=f:e=click:t=ok;gaV2YWx1ZcQBYQ==\u001b\\",
     "\u001b]7279;a=ok:n=1:re=q;gaF2xAMwLjY=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOadjZWxsY3NzkA==\u001b\\",
-    "\u001b]7279;a=ok:n=3:re=q;gqF2ozAuOaZsaW1pdHOQ\u001b\\",
-    "\u001b]7279;a=ok:n=4:re=q;gqF2ozAuOahmZWF0dXJlc4A=\u001b\\",
-    "\u001b]7279;a=ok:n=5:re=q;gqF2ozAuOadjZWxsY3Nz1v8AAAAA\u001b\\",
-    "\u001b]7279;a=ok:n=6:re=q;gqF2ozAuOahmZWF0dXJlc5KlY2xpY2vUBQA=\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCnY2VsbGNzc5A=\u001b\\",
+    "\u001b]7279;a=ok:n=3:re=q;gqF2pDAuMTCmbGltaXRzkA==\u001b\\",
+    "\u001b]7279;a=ok:n=4:re=q;gqF2pDAuMTCoZmVhdHVyZXOA\u001b\\",
+    "\u001b]7279;a=ok:n=5:re=q;gqF2pDAuMTCnY2VsbGNzc9b/AAAAAA==\u001b\\",
+    "\u001b]7279;a=ok:n=6:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWNsaWNr1AUA\u001b\\",
     "\u001b]7279;a=ev:s=f:e=change:t=box;gqdjaGVja2Vk1AUApXZhbHVloWE=\u001b\\"
    ],
    "bodies": [
@@ -35630,19 +37741,19 @@
      "hex": "81a176c403302e36"
     },
     {
-     "hex": "82a176a3302e39a763656c6c63737390"
+     "hex": "82a176a4302e3130a763656c6c63737390"
     },
     {
-     "hex": "82a176a3302e39a66c696d69747390"
+     "hex": "82a176a4302e3130a66c696d69747390"
     },
     {
-     "hex": "82a176a3302e39a8666561747572657380"
+     "hex": "82a176a4302e3130a8666561747572657380"
     },
     {
-     "hex": "82a176a3302e39a763656c6c637373d6ff00000000"
+     "hex": "82a176a4302e3130a763656c6c637373d6ff00000000"
     },
     {
-     "hex": "82a176a3302e39a8666561747572657392a5636c69636bd40500"
+     "hex": "82a176a4302e3130a8666561747572657392a5636c69636bd40500"
     },
     {
      "hex": "82a7636865636b6564d40500a576616c7565a161"
@@ -35774,7 +37885,7 @@
     "\u001b]7279;a=ev:s=g:e=drag;g6Fj0f/+oXLMBaRtb2RzzQAB\u001b\\",
     "\u001b]7279;a=ev:e=caps;gadjZWxsY3NzgqF3ykOgQAChaMtASAAAAAAAAA==\u001b\\",
     "\u001b]7279;a=ev:s=f:e=input:t=q;gaV2YWx1ZdoAAmFi\u001b\\",
-    "\u001b]7279;a=ok:n=1:re=q;3gADoXbbAAAAAzAuOaVzY2FsZcpAAAAAqGZlYXR1cmVz3AAB2QVob3Zlcg==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;3gADoXbbAAAABDAuMTClc2NhbGXKQAAAAKhmZWF0dXJlc9wAAdkFaG92ZXI=\u001b\\"
    ],
    "bodies": [
     {
@@ -35790,7 +37901,7 @@
      "hex": "81a576616c7565da00026162"
     },
     {
-     "hex": "de0003a176db00000003302e39a57363616c65ca40000000a86665617475726573dc0001d905686f766572"
+     "hex": "de0003a176db00000004302e3130a57363616c65ca40000000a86665617475726573dc0001d905686f766572"
     }
    ],
    "results": [
@@ -35870,7 +37981,7 @@
       "n": 1
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scale": 2.0,
       "features": [
        "hover"
@@ -36081,18 +38192,18 @@
   {
    "name": "features lists count: a repeated click carries its count (SPEC \u00a74, \u00a79); absent, it does not",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOahmZWF0dXJlc5GlY291bnQ=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gaF2ozAuOQ==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCoZmVhdHVyZXORpWNvdW50\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTA=\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "count"
      ]
     },
     {
-     "v": "0.9"
+     "v": "0.10"
     }
    ],
    "results": [
@@ -36130,19 +38241,19 @@
   {
    "name": "features lists backdrop: the host draws a placement with b=1 under the cells (SPEC \u00a74, \u00a75.2); absent, it does not",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOahmZWF0dXJlc5KlaG92ZXKoYmFja2Ryb3A=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOahmZWF0dXJlc5GlaG92ZXI=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWhvdmVyqGJhY2tkcm9w\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCoZmVhdHVyZXORpWhvdmVy\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "hover",
       "backdrop"
      ]
     },
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "hover"
      ]
@@ -36372,11 +38483,11 @@
   {
    "name": "the capabilities' mod, edit and features (SPEC \u00a74)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;hKF2ozAuOaNtb2Slc3VwZXKkZWRpdIKqc2VsZWN0LWFsbJGnc3VwZXIrYaRjb3B5kadzdXBlcitjqGZlYXR1cmVzkaRtZW51\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTCjbW9kpXN1cGVypGVkaXSCqnNlbGVjdC1hbGyRp3N1cGVyK2GkY29weZGnc3VwZXIrY6hmZWF0dXJlc5GkbWVudQ==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "mod": "super",
      "edit": {
       "select-all": [
@@ -36426,11 +38537,11 @@
   {
    "name": "a limit that is not an int fails the capabilities (SPEC \u00a73.3)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOaZsaW1pdHOBqHN1cmZhY2VzojY0\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCmbGltaXRzgahzdXJmYWNlc6I2NA==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "limits": {
       "surfaces": "64"
      }
@@ -36448,6 +38559,488 @@
       "re": "q"
      },
      "caps": null
+    }
+   ]
+  },
+  {
+   "name": "pointer is the kind of pointer, as it came, on a click, a press, a contextmenu and a dragstart, and none from the keyboard or on what follows a dragstart; finger is a touch's drag's, 0 a finger like any other, and none for a mouse's; cut is true on a dragend no release made, and false where absent (SPEC \u00a79, \u00a79.1)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=click:t=ok;gqRhcmVhhKFjAKFyAKF3BKFoAadwb2ludGVypXRvdWNo\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=click:t=ok;gaRhcmVhhKFjAKFyAKF3BKFoAQ==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=press:t=ok;gqRhcmVhhKFjAKFyAKF3BKFoAadwb2ludGVypW1vdXNl\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=contextmenu:t=row;hKRhcmVhhKFjAKFyAqF3CaFoAaFjA6FyAqdwb2ludGVyo3Blbg==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=click:t=ok;gqRhcmVhhKFjAKFyAKF3BKFoAadwb2ludGVypmVyYXNlcg==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragstart:t=fa;hKFjAaFyAKdwb2ludGVypXRvdWNopmZpbmdlcgE=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=fb;g6FjBaFyAKZmaW5nZXIA\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragend;hKFjA6FyAaZmaW5nZXIAo2N1dMM=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragend:t=fb;gqFjBaFyAA==\u001b\\"
+   ],
+   "bodies": [
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     },
+     "pointer": "touch"
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     }
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     },
+     "pointer": "mouse"
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 2,
+      "w": 9,
+      "h": 1
+     },
+     "c": 3,
+     "r": 2,
+     "pointer": "pen"
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     },
+     "pointer": "eraser"
+    },
+    {
+     "c": 1,
+     "r": 0,
+     "pointer": "touch",
+     "finger": 1
+    },
+    {
+     "c": 5,
+     "r": 0,
+     "finger": 0
+    },
+    {
+     "c": 3,
+     "r": 1,
+     "finger": 0,
+     "cut": true
+    },
+    {
+     "c": 5,
+     "r": 0
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "click",
+      "target": "ok",
+      "pointer": "touch",
+      "finger": null,
+      "cut": false
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "click",
+      "target": "ok",
+      "pointer": ""
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "press",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "press",
+      "pointer": "mouse"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "contextmenu",
+      "t": "row"
+     },
+     "event": {
+      "kind": "contextmenu",
+      "pointer": "pen",
+      "c": 3,
+      "r": 2
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "click",
+      "pointer": "eraser"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragstart",
+      "t": "fa"
+     },
+     "event": {
+      "kind": "dragstart",
+      "target": "fa",
+      "drag": {
+       "c": 1,
+       "r": 0
+      },
+      "pointer": "touch",
+      "finger": 1,
+      "button": 0
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "fb"
+     },
+     "event": {
+      "kind": "drag",
+      "target": "fb",
+      "drag": {
+       "c": 5,
+       "r": 0
+      },
+      "pointer": "",
+      "finger": 0
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragend"
+     },
+     "event": {
+      "kind": "dragend",
+      "target": "",
+      "drag": {
+       "c": 3,
+       "r": 1
+      },
+      "finger": 0,
+      "cut": true
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragend",
+      "t": "fb"
+     },
+     "event": {
+      "kind": "dragend",
+      "target": "fb",
+      "drag": {
+       "c": 5,
+       "r": 0
+      },
+      "finger": null,
+      "cut": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "a gesture's events carry the centre's cell and step, the fingers down, and from gesture on the scale and the angle as floats, 1 and 0 where gesturestart has none; gesturestart carries the kind and the modifiers; a scale that is no float makes the body undecodable, and the event carries no gesture (SPEC \u00a73.3, \u00a79.8)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=gesturestart:t=map;h6FjBaFyAadmaW5nZXJzAqRtb2RzBKdwb2ludGVypXRvdWNooXgDoXkB\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=gesture:t=map;haVzY2FsZcs/+AAAAAAAAKVhbmdsZcvANoAAAAAAAKFjBqFyAadmaW5nZXJzAw==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=gestureend:t=map;haVzY2FsZcs/4AAAAAAAAKVhbmdsZctAgOAAAAAAAKFjBqFyAadmaW5nZXJzAg==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=gesture:t=map;haVzY2FsZQKlYW5nbGXLAAAAAAAAAAChYwahcgGnZmluZ2VycwI=\u001b\\"
+   ],
+   "bodies": [
+    {
+     "c": 5,
+     "r": 1,
+     "fingers": 2,
+     "mods": 4,
+     "pointer": "touch",
+     "x": 3,
+     "y": 1
+    },
+    {
+     "scale": 1.5,
+     "angle": -22.5,
+     "c": 6,
+     "r": 1,
+     "fingers": 3
+    },
+    {
+     "scale": 0.5,
+     "angle": 540.0,
+     "c": 6,
+     "r": 1,
+     "fingers": 2
+    },
+    {
+     "scale": 2,
+     "angle": 0.0,
+     "c": 6,
+     "r": 1,
+     "fingers": 2
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gesturestart",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gesturestart",
+      "target": "map",
+      "mods": 4,
+      "pointer": "touch",
+      "gesture": {
+       "c": 5,
+       "r": 1,
+       "x": 3,
+       "y": 1,
+       "scale": 1.0,
+       "angle": 0.0,
+       "fingers": 2
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gesture",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gesture",
+      "target": "map",
+      "mods": 0,
+      "pointer": "",
+      "gesture": {
+       "c": 6,
+       "r": 1,
+       "x": null,
+       "y": null,
+       "scale": 1.5,
+       "angle": -22.5,
+       "fingers": 3
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gestureend",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gestureend",
+      "target": "map",
+      "gesture": {
+       "c": 6,
+       "r": 1,
+       "scale": 0.5,
+       "angle": 540.0,
+       "fingers": 2
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gesture",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gesture",
+      "target": "map",
+      "gesture": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "a wheel carries the CSS pixels as floats, the pointer's cell and step, the modifiers, the kind and precise, false where absent; the pointer event belongs to no surface and carries the kind; a dy that is no float makes the body undecodable (SPEC \u00a73.3, \u00a79, \u00a79.9)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=wheel:t=cv;iKJkeMsAAAAAAAAAAKJkecvAREAAAAAAAKFjA6FyAKF5AaRtb2RzBKdwb2ludGVypW1vdXNlp3ByZWNpc2XD\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=wheel:t=cv;haJkeMtAIIAAAAAAAKJkecsAAAAAAAAAAKFjAaFyAadwb2ludGVypW1vdXNl\u001b\\",
+    "\u001b]7279;a=ev:e=pointer;gadwb2ludGVypXRvdWNo\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=wheel:t=cv;hqJkeMsAAAAAAAAAAKJkeQOhYwGhcgGncG9pbnRlcqVtb3VzZadwcmVjaXNlwg==\u001b\\"
+   ],
+   "bodies": [
+    {
+     "dx": 0.0,
+     "dy": -40.5,
+     "c": 3,
+     "r": 0,
+     "y": 1,
+     "mods": 4,
+     "pointer": "mouse",
+     "precise": true
+    },
+    {
+     "dx": 8.25,
+     "dy": 0.0,
+     "c": 1,
+     "r": 1,
+     "pointer": "mouse"
+    },
+    {
+     "pointer": "touch"
+    },
+    {
+     "dx": 0.0,
+     "dy": 3,
+     "c": 1,
+     "r": 1,
+     "pointer": "mouse",
+     "precise": false
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "wheel",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "wheel",
+      "target": "cv",
+      "mods": 4,
+      "pointer": "mouse",
+      "wheel": {
+       "dx": 0.0,
+       "dy": -40.5,
+       "c": 3,
+       "r": 0,
+       "x": null,
+       "y": 1,
+       "precise": true
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "wheel",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "wheel",
+      "target": "cv",
+      "mods": 0,
+      "wheel": {
+       "dx": 8.25,
+       "dy": 0.0,
+       "c": 1,
+       "r": 1,
+       "x": null,
+       "y": null,
+       "precise": false
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "pointer"
+     },
+     "event": {
+      "surface": null,
+      "kind": "pointer",
+      "target": "",
+      "pointer": "touch"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "wheel",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "wheel",
+      "target": "cv",
+      "wheel": null,
+      "pointer": ""
+     }
     }
    ]
   }
@@ -36584,6 +39177,47 @@
     },
     {
      "at": 20,
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "body": {
+      "v": "0.10"
+     },
+     "took": true,
+     "state": "native",
+     "decided": true,
+     "done": false,
+     "deadline": 320
+    },
+    {
+     "at": 25,
+     "da1": true,
+     "took": true,
+     "state": "native",
+     "done": true,
+     "deadline": null
+    },
+    {
+     "at": 30,
+     "da1": true,
+     "took": false
+    }
+   ],
+   "caps": {
+    "v": "0.10"
+   }
+  },
+  {
+   "name": "a host of 0.9: its reply names a version the program listed, so it is a host (SPEC \u00a74)",
+   "steps": [
+    {
+     "at": 0,
+     "start": true,
+     "state": "detecting",
+     "decided": false,
+     "done": false,
+     "deadline": 1500
+    },
+    {
+     "at": 20,
      "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
      "body": {
       "v": "0.9"
@@ -36610,47 +39244,6 @@
    ],
    "caps": {
     "v": "0.9"
-   }
-  },
-  {
-   "name": "a host of 0.8: its reply names a version the program listed, so it is a host (SPEC \u00a74)",
-   "steps": [
-    {
-     "at": 0,
-     "start": true,
-     "state": "detecting",
-     "decided": false,
-     "done": false,
-     "deadline": 1500
-    },
-    {
-     "at": 20,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOA==\u001b\\",
-     "body": {
-      "v": "0.8"
-     },
-     "took": true,
-     "state": "native",
-     "decided": true,
-     "done": false,
-     "deadline": 320
-    },
-    {
-     "at": 25,
-     "da1": true,
-     "took": true,
-     "state": "native",
-     "done": true,
-     "deadline": null
-    },
-    {
-     "at": 30,
-     "da1": true,
-     "took": false
-    }
-   ],
-   "caps": {
-    "v": "0.8"
    }
   },
   {
@@ -36699,9 +39292,9 @@
     },
     {
      "at": 40,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -36746,9 +39339,9 @@
     },
     {
      "at": 10,
-     "osc": "\u001b]7279;a=ok:n=2:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": false,
      "state": "detecting"
@@ -36788,10 +39381,10 @@
     },
     {
      "at": 20,
-     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjc=\u001b\\",
+     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjg=\u001b\\",
      "body": {
       "code": "EVERSION",
-      "detail": "0.7"
+      "detail": "0.8"
      },
      "took": true,
      "state": "text",
@@ -36900,7 +39493,7 @@
    "caps": null
   },
   {
-   "name": "capabilities that name 0.7, which the SDK no longer speaks: text (SPEC \u00a74)",
+   "name": "capabilities that name 0.8, which the SDK no longer speaks: text (SPEC \u00a74)",
    "steps": [
     {
      "at": 0,
@@ -36908,9 +39501,9 @@
     },
     {
      "at": 20,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuNw==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOA==\u001b\\",
      "body": {
-      "v": "0.7"
+      "v": "0.8"
      },
      "took": true,
      "state": "text",
@@ -36977,10 +39570,10 @@
     },
     {
      "at": 60000,
-     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjc=\u001b\\",
+     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjg=\u001b\\",
      "body": {
       "code": "EVERSION",
-      "detail": "0.7"
+      "detail": "0.8"
      },
      "took": true,
      "state": "text",
@@ -36998,9 +39591,9 @@
     },
     {
      "at": 60020,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37010,7 +39603,7 @@
     }
    ],
    "caps": {
-    "v": "0.9"
+    "v": "0.10"
    }
   },
   {
@@ -37022,9 +39615,9 @@
     },
     {
      "at": 100,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37053,9 +39646,9 @@
     },
     {
      "at": 1400,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "deadline": 1500
@@ -37081,9 +39674,9 @@
     },
     {
      "at": 200,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "text",
@@ -37117,9 +39710,9 @@
     },
     {
      "at": 60000,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37129,9 +39722,9 @@
     },
     {
      "at": 60010,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37139,7 +39732,7 @@
     }
    ],
    "caps": {
-    "v": "0.9"
+    "v": "0.10"
    }
   },
   {
@@ -37190,9 +39783,9 @@
     },
     {
      "at": 10,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true
     },
