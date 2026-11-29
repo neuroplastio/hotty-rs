@@ -135,6 +135,15 @@ pub const BUTTON_BACK: u32 = 3;
 /// The forward pointer button (SPEC §9).
 pub const BUTTON_FORWARD: u32 = 4;
 
+/// A mouse, a touchpad among them: an event's [`pointer`](Event::pointer)
+/// as Pointer Events name the kind (SPEC §9). A program takes a kind it
+/// does not know as this one.
+pub const POINTER_MOUSE: &str = "mouse";
+/// A pen (SPEC §9).
+pub const POINTER_PEN: &str = "pen";
+/// A finger on a touchscreen (SPEC §9).
+pub const POINTER_TOUCH: &str = "touch";
+
 /// The event kinds (SPEC §9). An event of a kind not listed is an event all
 /// the same, its kind as it came (SDK.md §2.7).
 pub mod kind {
@@ -149,8 +158,8 @@ pub mod kind {
     pub const CARET: &str = "caret";
     /// A form was submitted; the detail is its fields.
     pub const SUBMIT: &str = "submit";
-    /// The primary button pressed in a placement made with `press` (SPEC §9).
-    /// In 0.8, also the secondary gesture on an element with `data-on~=secondary`.
+    /// The primary button pressed, a tap, or a touch that drags, in a
+    /// placement made with `press` (SPEC §9).
     pub const PRESS: &str = "press";
     /// The context-menu gesture on an element with `data-on~=contextmenu`.
     pub const CONTEXT_MENU: &str = "contextmenu";
@@ -173,13 +182,28 @@ pub mod kind {
     pub const DRAG: &str = "drag";
     /// The button released, or the drag cut short.
     pub const DRAG_END: &str = "dragend";
+    /// Two fingers on an element with `data-on~=gesture`, or a touchpad's
+    /// pinch over it, began a gesture (SPEC §9.8).
+    pub const GESTURE_START: &str = "gesturestart";
+    /// The gesture's transform changed, at most once a frame (SPEC §9.8).
+    pub const GESTURE: &str = "gesture";
+    /// Fewer than two fingers are left, the touchpad's pinch ended, or the
+    /// gesture was cut short (SPEC §9.8).
+    pub const GESTURE_END: &str = "gestureend";
+    /// The wheel or a touchpad's scroll over an element with
+    /// `data-on~=wheel`, in CSS pixels, summed over a frame (SPEC §9.9).
+    pub const WHEEL: &str = "wheel";
     /// An edit command, by its key or a menu, or a pick from the program's
     /// menu (SPEC §10.6, §10.7). It belongs to no surface.
     pub const COMMAND: &str = "command";
     /// A capability changed (SPEC §4). It belongs to no surface.
     pub const CAPS: &str = "caps";
+    /// The user pressed, touched or scrolled with another kind of pointer
+    /// than the program last heard of, or for the first time (SPEC §9). It
+    /// belongs to no surface.
+    pub const POINTER: &str = "pointer";
     /// Every kind this SDK knows, in SPEC §9's order.
-    pub const ALL: [&str; 18] = [
+    pub const ALL: [&str; 23] = [
         CLICK,
         CHANGE,
         INPUT,
@@ -196,8 +220,13 @@ pub mod kind {
         DRAG_START,
         DRAG,
         DRAG_END,
+        GESTURE_START,
+        GESTURE,
+        GESTURE_END,
+        WHEEL,
         COMMAND,
         CAPS,
+        POINTER,
     ];
 }
 

@@ -228,6 +228,43 @@ fn menu_events_reach_the_program_in_both_versions() {
 }
 
 #[test]
+fn a_wheel_and_the_kind_of_pointer_reach_the_program_in_0_10() {
+    let (host, session) = Host::start_with_caps(Some(CAPS_010));
+    assert_eq!(session.read().unwrap(), Event::Ready(Mode::Native));
+    assert_eq!(session.pointer(), hotty::POINTER_MOUSE);
+    let pointer = hotty::host::encode_event(&hotty::Event {
+        kind: kind::POINTER.into(),
+        pointer: hotty::POINTER_TOUCH.into(),
+        ..hotty::Event::default()
+    });
+    let wheel = hotty::Wheel {
+        dy: -40.5,
+        c: 3,
+        r: 0,
+        precise: true,
+        ..hotty::Wheel::default()
+    };
+    let wire = hotty::host::encode_event(&hotty::Event {
+        kind: kind::WHEEL.into(),
+        surface: Some("app-card".into()),
+        target: "cv".into(),
+        pointer: hotty::POINTER_MOUSE.into(),
+        wheel: Some(wheel),
+        ..hotty::Event::default()
+    });
+    host.send(format!("{pointer}{wire}").as_bytes());
+    let Event::Hotty(event) = session.read().unwrap() else {
+        panic!("expected the pointer event");
+    };
+    assert_eq!(event.kind, kind::POINTER);
+    assert_eq!(session.pointer(), hotty::POINTER_TOUCH);
+    let Event::Hotty(event) = session.read().unwrap() else {
+        panic!("expected the wheel");
+    };
+    assert_eq!((event.target.as_str(), event.wheel), ("cv", Some(wheel)));
+}
+
+#[test]
 fn a_lone_escape_is_the_escape_key() {
     let (host, session) = Host::start(true);
     assert_eq!(session.read().unwrap(), Event::Ready(Mode::Native));

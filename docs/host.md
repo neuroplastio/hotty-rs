@@ -66,7 +66,7 @@ split.feed(&program_output, &mut |o| match o {
   treats `hit` as a query, implying level 0 with or without `n`.
 - **`quiet_of`** says how much of a reply a command asks for, and
   **`answer_in`** the version a query is answered in, the highest of
-  `hotty::VERSIONS` (0.9 and 0.8) it lists, or `None`; **`speaks`** whether
+  `hotty::VERSIONS` (0.10 and 0.9) it lists, or `None`; **`speaks`** whether
   it lists one.
 
 ## Writing back
@@ -75,19 +75,27 @@ split.feed(&program_output, &mut |o| match o {
   `s` and names its action, with the keys a reply adds (a placement's `c`
   and `r`) or the error's code and detail.
 - **`reply_query`**: the capabilities to a query that lists a version of
-  `VERSIONS`, with `v` set to `answer_in`'s (a host that speaks 0.8 too keeps
-  that session as 0.8 has it, HOST.md §5), and `EVERSION` to one that
-  doesn't, its detail `0.8,0.9`. **`caps_body`** is the capabilities
+  `VERSIONS`, with `v` set to `answer_in`'s (a host that speaks 0.9 too keeps
+  that session as 0.9 has it, HOST.md §5), and `EVERSION` to one that
+  doesn't, its detail `0.9,0.10`. **`caps_body`** is the capabilities
   alone.
 - **`reply_hit`** answers a hit query with a `hotty::HitCell`: the target
   `t`, empty for none, and the steps `tx` and `ty` where it has them (SPEC
   §9.7). **`hit_body`** writes that body alone, omitting absent fields.
 - **`encode_event`** writes the detail for the event kind (SPEC §3.3,
-  §9). In a 0.9 session, send a primary `press`, a `contextmenu`, or an
-  `auxclick` as the gesture calls for. Put the button on a non-primary
-  `dragstart`. In a 0.8 session, send the menu gesture as a `press` with
-  `BUTTON_SECONDARY` and its cell (HOST.md §5.2). A relay that renames an
-  event's surface passes its detail on as it came.
+  §9), each field the `Event` has as its type. Send a primary `press`, a
+  `contextmenu`, or an `auxclick` as the gesture calls for, and put the
+  button on a non-primary `dragstart`. A relay that renames an event's
+  surface passes its detail on as it came.
+- **What 0.10 adds** is typed on `Event` too (SPEC §9, §9.1, §9.8, §9.9):
+  `pointer`, the kind (`POINTER_MOUSE`, `POINTER_PEN`, `POINTER_TOUCH`),
+  on a `click`, `press`, `contextmenu`, `dragstart`, `gesturestart` and
+  `wheel`, and the whole of the terminal's `pointer` event; `finger` on a
+  touch's drag; `cut` on a `dragend` something other than the release
+  ended; `gesture` (`Gesture`) on `gesturestart`, `gesture` and
+  `gestureend`; `wheel` (`Wheel`) on `wheel`. Each is written only for
+  the kinds that carry it, and only when set. In a 0.9 session leave them
+  unset, and send none of 0.10's kinds (HOST.md §5).
 
 Nothing written is compressed: a host never compresses (SPEC §3.3).
 
@@ -104,7 +112,7 @@ element's `data-keys` and the ancestors' `data-keys-inner` from the root
 down. Pick the reader for the control. With nothing focused, use
 `Reader::Element`, the body's own keymap and the root's and body's inner
 keymaps. Use those same attributes with `Reader::Selection` for selection
-copy. For 0.8, read `data-keys` for both scopes (HOST.md §5.1).
+copy.
 
 `parse_keymap` reads either attribute and keeps `tab=program` and
 `tab=default`. `Keymap::program` gives Tab to the program on a field's

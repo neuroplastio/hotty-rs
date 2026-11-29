@@ -171,6 +171,7 @@ pub struct Link {
     started: bool,
     native: bool,
     caps: Option<Caps>,
+    pointer: &'static str,
     withdrawn: bool,
 }
 
@@ -200,6 +201,7 @@ impl Link {
             started: false,
             native: false,
             caps: None,
+            pointer: crate::POINTER_MOUSE,
             withdrawn: false,
         }
     }
@@ -502,6 +504,12 @@ impl Link {
             && let (Some(ch), Some(caps)) = (ev.changed(), self.caps.as_ref())
         {
             self.caps = Some(caps.merge(ch));
+        }
+        // The kind of pointer is the last `pointer` event's (SDK.md §4.8).
+        if m.get("e") == Some(crate::kind::POINTER)
+            && let Some(ev) = m.event()
+        {
+            self.pointer = crate::messages::pointer_kind(&ev.pointer);
         }
         if let Some(r) = m.reply() {
             for i in 0..self.waits.len() {
@@ -808,6 +816,14 @@ impl Link {
     /// events it has sent since ([`Caps::merge`]).
     pub fn caps(&self) -> Option<&Caps> {
         self.caps.as_ref()
+    }
+
+    /// The kind of pointer the user is using, as the last `pointer` event
+    /// said (SPEC §9, SDK.md §4.8): [`POINTER_MOUSE`](crate::POINTER_MOUSE)
+    /// until the first, and for a kind this SDK does not know. A program in
+    /// the cells draws its hints by it.
+    pub fn pointer(&self) -> &'static str {
+        self.pointer
     }
 
     /// Withdraws the query, when it asked for a late answer and none has

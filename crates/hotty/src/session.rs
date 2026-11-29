@@ -252,6 +252,7 @@ struct Placed {
 pub struct Session {
     mode: Mode,
     caps: Option<Caps>,
+    pointer: &'static str,
     limit: usize,
     late: bool,
     sent: usize,
@@ -322,6 +323,18 @@ impl Session {
     /// events it has sent since ([`Caps::merge`]).
     pub fn caps(&self) -> Option<&Caps> {
         self.caps.as_ref()
+    }
+
+    /// The kind of pointer the user is using, kept beside the capabilities
+    /// from the `pointer` events (SPEC §9, SDK.md §4.8):
+    /// [`POINTER_MOUSE`](crate::POINTER_MOUSE) until the first, and for a
+    /// kind this SDK does not know.
+    pub fn pointer(&self) -> &'static str {
+        if self.pointer.is_empty() {
+            crate::POINTER_MOUSE
+        } else {
+            self.pointer
+        }
     }
 
     /// What layout has sent.
@@ -395,6 +408,9 @@ impl Session {
                             && let (Some(ch), Some(caps)) = (ev.changed(), self.caps.as_ref())
                         {
                             self.caps = Some(caps.merge(ch));
+                        }
+                        if ev.kind == crate::kind::POINTER {
+                            self.pointer = crate::messages::pointer_kind(&ev.pointer);
                         }
                         return Some(SessionMessage::Event(ev));
                     }

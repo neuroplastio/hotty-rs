@@ -462,6 +462,12 @@ impl Terminal {
         self.shared.lock().link.caps().cloned()
     }
 
+    /// The kind of pointer the user is using, as the last `pointer` event
+    /// said ([`Link::pointer`](crate::link::Link::pointer)).
+    pub fn pointer(&self) -> &'static str {
+        self.shared.lock().link.pointer()
+    }
+
     /// Sends one command numbered with `n` and waits for its reply, 3 s at
     /// most. An error reply is a reply ([`Reply::err`]), not an [`Error`].
     ///

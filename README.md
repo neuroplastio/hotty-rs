@@ -181,7 +181,9 @@ split.feed(&program_output, &mut |o| match o {
   feature `backdrop` ignores it, and a relay passes it on, as it does `z`.
 - `reply_ok`, `reply_err`, `reply_query`, `reply_hit` and `encode_event` write what a
   host sends, each body typed as SPEC §3.3 types it. A relay that re-names
-  an event's surface passes its detail on as it came.
+  an event's surface passes its detail on as it came. 0.10's fields are
+  typed on `Event` (`pointer`, `finger`, `cut`, `gesture`, `wheel`) and
+  written only where set, so a host leaves them unset in a 0.9 session.
 - `hotty::keys` has what a host that sees the key itself needs:
   `KeyParts`, `Keymap::press`, `Platform::edit_press`.
 

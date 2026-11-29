@@ -116,14 +116,34 @@ impl Message {
         if k == "submit" {
             e.fields = d.and_then(|d| body::fields(d.get("fields")?));
         }
+        let float_of = |key| d.and_then(|d| d.get(key)).and_then(Value::as_float);
+        let bool_of = |key| d.and_then(|d| d.get(key)).and_then(Value::as_bool);
         if matches!(
             k,
-            "click" | "press" | "contextmenu" | "auxclick" | "dragstart" | "drag" | "dragend"
+            "click"
+                | "press"
+                | "contextmenu"
+                | "auxclick"
+                | "dragstart"
+                | "drag"
+                | "dragend"
+                | "gesturestart"
+                | "wheel"
         ) {
             e.mods = int_of("mods")
                 .and_then(|m| u32::try_from(m).ok())
                 .unwrap_or(0);
         }
+        if matches!(
+            k,
+            "click" | "press" | "contextmenu" | "dragstart" | "gesturestart" | "wheel" | "pointer"
+        ) {
+            e.pointer = str_of("pointer").unwrap_or_default();
+        }
+        if matches!(k, "dragstart" | "drag" | "dragend") {
+            e.finger = int_of("finger").and_then(|f| u32::try_from(f).ok());
+        }
+        e.cut = k == "dragend" && bool_of("cut") == Some(true);
         if matches!(k, "press" | "auxclick" | "dragstart") {
             e.button = int_of("button").and_then(|b| u32::try_from(b).ok());
             if k == "dragstart" && e.button.is_none() {
@@ -166,6 +186,34 @@ impl Message {
                         y: int_of("y"),
                         tx: int_of("tx"),
                         ty: int_of("ty"),
+                    });
+                }
+            }
+            "gesturestart" | "gesture" | "gestureend" => {
+                if let (Some(c), Some(r)) = (int_of("c"), int_of("r")) {
+                    e.gesture = Some(Gesture {
+                        c,
+                        r,
+                        x: int_of("x"),
+                        y: int_of("y"),
+                        scale: float_of("scale").unwrap_or(1.0),
+                        angle: float_of("angle").unwrap_or(0.0),
+                        fingers: int_of("fingers")
+                            .and_then(|f| u32::try_from(f).ok())
+                            .unwrap_or(0),
+                    });
+                }
+            }
+            "wheel" => {
+                if let (Some(c), Some(r)) = (int_of("c"), int_of("r")) {
+                    e.wheel = Some(Wheel {
+                        dx: float_of("dx").unwrap_or(0.0),
+                        dy: float_of("dy").unwrap_or(0.0),
+                        c,
+                        r,
+                        x: int_of("x"),
+                        y: int_of("y"),
+                        precise: bool_of("precise") == Some(true),
                     });
                 }
             }
@@ -326,7 +374,7 @@ impl std::error::Error for Error {}
 /// or its detail does not decode.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Event {
-    /// The surface (`s`); `None` for `command` and `caps`, which belong to none.
+    /// The surface (`s`); `None` for `command`, `caps` and `pointer`, which belong to none.
     pub surface: Option<String>,
     /// The kind (`e`), one of [`kind`](crate::kind) or one this SDK does not know, as it came.
     pub kind: String,
@@ -358,12 +406,14 @@ pub struct Event {
     /// `area`: the element's cells on a `click`, `press`, `contextmenu` or
     /// `auxclick` (SPEC §9).
     pub area: Option<Area>,
-    /// `button`: the DOM's button number on an `auxclick`, `dragstart` or
-    /// 0.8 secondary `press` (SPEC §9, HOST.md §5.2). A `dragstart` whose
-    /// detail has none uses [`BUTTON_PRIMARY`](crate::BUTTON_PRIMARY).
+    /// `button`: the DOM's button number on an `auxclick` or a `dragstart`,
+    /// and on a `press` where present, as an 0.8 host sent it for its
+    /// secondary press (SPEC §9). A `dragstart` whose detail has none uses
+    /// [`BUTTON_PRIMARY`](crate::BUTTON_PRIMARY).
     pub button: Option<u32>,
-    /// `c`: the pointer's column on a `contextmenu`, `auxclick` or 0.8
-    /// secondary `press`, from 0 at the surface's left. May be negative.
+    /// `c`: the pointer's column on a `contextmenu` and at an `auxclick`'s
+    /// release, and on a `press` where present, as `button` is; from 0 at
+    /// the surface's left. May be negative.
     pub c: Option<i64>,
     /// `r`: the pointer's row on the same events as [`Event::c`].
     pub r: Option<i64>,
@@ -377,6 +427,29 @@ pub struct Event {
     pub command: Option<Command>,
     /// A `caps` event's capabilities that changed, as [`Event::changed`] reads them.
     pub changed: Option<Caps>,
+    /// `pointer`: the kind of pointer that made a `click`, `press`,
+    /// `contextmenu`, `dragstart`, `gesturestart` or `wheel`, and the kind a
+    /// `pointer` event says the user moved to (SPEC §9): `"mouse"`, `"pen"`,
+    /// `"touch"` ([`POINTER_MOUSE`](crate::POINTER_MOUSE), …) or a later
+    /// kind, as it came, which a program takes as the mouse. Empty when
+    /// absent: from the keyboard, on what follows a `dragstart` or a
+    /// `gesturestart`, and in a 0.9 session.
+    pub pointer: String,
+    /// `finger`: a touch's drag's finger, the lowest number no finger down
+    /// held when it touched, 0 for the first (SPEC §9.1); `None` for a
+    /// mouse's or a pen's drag. A program pairs a drag's events by
+    /// `surface` and `finger`.
+    pub finger: Option<u32>,
+    /// `cut`: a `dragend` that something other than the release or the
+    /// lift ended, a gesture, a hide or a new document (SPEC §9.1); false
+    /// when absent.
+    pub cut: bool,
+    /// A `gesturestart`'s, `gesture`'s or `gestureend`'s centre and
+    /// transform (SPEC §9.8); `None` when the detail has no `c` or `r`.
+    pub gesture: Option<Gesture>,
+    /// A `wheel`'s pixels and place (SPEC §9.9); `None` when the detail has
+    /// no `c` or `r`.
+    pub wheel: Option<Wheel>,
     /// The event as it came: an event of a kind this SDK does not know has its detail in the payload.
     pub message: Message,
 }
@@ -391,6 +464,16 @@ impl Event {
     /// the detail has. [`Caps::merge`] folds them in.
     pub fn changed(&self) -> Option<&Caps> {
         self.changed.as_ref()
+    }
+}
+
+/// The kind a program takes a `pointer` as (SPEC §9, SDK.md §4.8): one it
+/// knows as itself, and any other, none included, as the mouse.
+pub(crate) fn pointer_kind(kind: &str) -> &'static str {
+    match kind {
+        crate::POINTER_PEN => crate::POINTER_PEN,
+        crate::POINTER_TOUCH => crate::POINTER_TOUCH,
+        _ => crate::POINTER_MOUSE,
     }
 }
 
@@ -421,6 +504,71 @@ pub struct Drag {
     pub tx: Option<i64>,
     /// The step down `t`'s height.
     pub ty: Option<i64>,
+}
+
+/// A gesture's centre and its transform since the start (SPEC §9.8): what
+/// `gesturestart`, `gesture` and `gestureend` carry. Each `gesture` has the
+/// whole transform, never a step.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Gesture {
+    /// The surface's column under the fingers' centre, counted as a drag's
+    /// is (SPEC §9.1); in `gesturestart`, where they were when the second
+    /// touched.
+    pub c: i64,
+    /// The surface's row under the centre.
+    pub r: i64,
+    /// The centre's step along the element's width, for an element with
+    /// `data-steps`.
+    pub x: Option<i64>,
+    /// The centre's step down the element's height.
+    pub y: Option<i64>,
+    /// The fingers' spread over their spread at the start: 2 for twice as
+    /// far apart; 1 when absent, as at the start.
+    pub scale: f64,
+    /// How far they turned since the start, in degrees, clockwise, counted
+    /// on past a whole turn; 0 when absent.
+    pub angle: f64,
+    /// How many fingers are down; `gestureend` counts the one that lifted.
+    pub fingers: u32,
+}
+
+impl Default for Gesture {
+    /// A gesture at its start: at cell 0, 0, scale 1, angle 0, no fingers.
+    fn default() -> Gesture {
+        Gesture {
+            c: 0,
+            r: 0,
+            x: None,
+            y: None,
+            scale: 1.0,
+            angle: 0.0,
+            fingers: 0,
+        }
+    }
+}
+
+/// A wheel over an element that takes it (SPEC §9.9): what a `wheel`
+/// carries.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Wheel {
+    /// The CSS pixels the wheel would have scrolled across, positive to the
+    /// right, summed over a frame.
+    pub dx: f64,
+    /// The CSS pixels down, positive down.
+    pub dy: f64,
+    /// The surface's column under the pointer, counted as a drag's is.
+    pub c: i64,
+    /// The surface's row under the pointer.
+    pub r: i64,
+    /// The pointer's step along the element's width, for an element with
+    /// `data-steps`.
+    pub x: Option<i64>,
+    /// The pointer's step down the element's height.
+    pub y: Option<i64>,
+    /// The device scrolls by pixels, a touchpad's or a free wheel's, not by
+    /// a wheel's notches; false when absent. A canvas pans on a precise
+    /// wheel and zooms on notches, or with Ctrl.
+    pub precise: bool,
 }
 
 /// Where a `hover` event says the pointer is (SPEC §9.4).
@@ -643,6 +791,17 @@ mod body {
         ("y", Int),
         ("tx", Int),
         ("ty", Int),
+        ("finger", Int),
+    ]);
+
+    const GESTURE: Ty = Map(&[
+        ("c", Int),
+        ("r", Int),
+        ("x", Int),
+        ("y", Int),
+        ("fingers", Int),
+        ("scale", Float),
+        ("angle", Float),
     ]);
 
     /// The type of a kind's detail; `None` for a kind whose detail this SDK
@@ -656,6 +815,7 @@ mod body {
                 ("area", AREA),
                 ("mods", Int),
                 ("count", Int),
+                ("pointer", Str),
             ]),
             "press" => &Map(&[
                 ("area", AREA),
@@ -663,8 +823,15 @@ mod body {
                 ("button", Int),
                 ("c", Int),
                 ("r", Int),
+                ("pointer", Str),
             ]),
-            "contextmenu" => &Map(&[("area", AREA), ("mods", Int), ("c", Int), ("r", Int)]),
+            "contextmenu" => &Map(&[
+                ("area", AREA),
+                ("mods", Int),
+                ("c", Int),
+                ("r", Int),
+                ("pointer", Str),
+            ]),
             "auxclick" => &Map(&[
                 ("value", Str),
                 ("href", Str),
@@ -688,9 +855,46 @@ mod body {
                 ("y", Int),
                 ("tx", Int),
                 ("ty", Int),
+                ("finger", Int),
                 ("button", Int),
+                ("pointer", Str),
             ]),
-            "drag" | "dragend" => &DRAG,
+            "drag" => &DRAG,
+            "dragend" => &Map(&[
+                ("c", Int),
+                ("r", Int),
+                ("mods", Int),
+                ("x", Int),
+                ("y", Int),
+                ("tx", Int),
+                ("ty", Int),
+                ("finger", Int),
+                ("cut", Bool),
+            ]),
+            "gesturestart" => &Map(&[
+                ("c", Int),
+                ("r", Int),
+                ("x", Int),
+                ("y", Int),
+                ("fingers", Int),
+                ("scale", Float),
+                ("angle", Float),
+                ("mods", Int),
+                ("pointer", Str),
+            ]),
+            "gesture" | "gestureend" => &GESTURE,
+            "wheel" => &Map(&[
+                ("dx", Float),
+                ("dy", Float),
+                ("c", Int),
+                ("r", Int),
+                ("x", Int),
+                ("y", Int),
+                ("mods", Int),
+                ("pointer", Str),
+                ("precise", Bool),
+            ]),
+            "pointer" => &Map(&[("pointer", Str)]),
             "hover" => &Map(&[("c", Int), ("r", Int), ("out", Bool)]),
             "view" => &Map(&[("in", Each(&AREA)), ("end", Bool)]),
             "command" => &Map(&[("name", Str), ("key", Str), ("text", Str)]),

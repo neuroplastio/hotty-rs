@@ -232,6 +232,12 @@ impl Session {
         self.state().session.caps().cloned()
     }
 
+    /// The kind of pointer the user is using, from the `pointer` events
+    /// ([`hotty::Session::pointer`]): `hotty::POINTER_MOUSE` until the first.
+    pub fn pointer(&self) -> &'static str {
+        self.state().session.pointer()
+    }
+
     /// The terminal under the session: for what it does that a session does
     /// not, such as [`hotty::Terminal::request`].
     pub fn terminal(&self) -> &hotty::Terminal {

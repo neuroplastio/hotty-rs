@@ -145,6 +145,37 @@ the program's focus state and layout. Place the menu surface at a higher
 `z`, give it focus, and close it on a pick, blur, the menu key, Escape,
 scroll or resize (SDK.md §4.7).
 
+## Fingers, gestures and the wheel
+
+For the look, write CSS: `@media (pointer: coarse)` for thumb-sized
+targets, `@media (hover: none)` where only a hover shows something. The
+host matches the device that draws, and the program hears nothing of it
+(SDK.md §4.8).
+
+What the program hears follows the input:
+- **The kind.** `event.pointer` is `"mouse"`, `"pen"` or `"touch"`
+  (`hotty::POINTER_MOUSE`, …) on a `click`, `press`, `contextmenu`,
+  `dragstart`, `gesturestart` and `wheel`, and empty from the keyboard. A
+  program in the cells reads `Session::pointer` (or `Link::pointer`), the
+  last `pointer` event's kind, the mouse until the first. Take a kind you
+  don't know as the mouse.
+- **A drag per finger.** Key a drag by `event.surface` and `event.finger`,
+  `None` for the mouse's and a pen's. Drop what a `dragend` with
+  `event.cut` ended: a gesture, a hide or a new document cut it short.
+- **Gestures.** `data-on="gesture"` makes two fingers on the element a
+  `gesturestart`, `gesture`s and a `gestureend`, each with
+  `event.gesture`: the centre's cell, `scale` and `angle` since the start,
+  and the `fingers` down. Apply the whole transform to the view you had at
+  the start.
+- **The wheel.** `data-on="wheel"` makes the wheel over the element a
+  `wheel` with `event.wheel`: `dx` and `dy` in CSS pixels, the cell, and
+  `precise`. Zoom on a wheel that is not precise or has `MOD_CTRL`, pan on
+  a precise one.
+
+A whiteboard is `data-on="drag gesture wheel aux"` with `touch-action:
+none`. A 0.9 host sends none of this (`Caps::v`): offer keys or controls
+to zoom and pan there.
+
 ## Next
 
 - [hotty in a ratatui program](ratatui.md): surfaces as widgets in a

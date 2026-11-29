@@ -87,6 +87,17 @@ fn event_json(e: &Event) -> Value {
         "button": e.button,
         "c": opt(e.c),
         "r": opt(e.r),
+        "pointer": e.pointer,
+        "finger": opt(e.finger),
+        "cut": e.cut,
+        "gesture": opt(e.gesture.map(|g| json!({
+            "c": g.c, "r": g.r, "x": opt(g.x), "y": opt(g.y),
+            "scale": g.scale, "angle": g.angle, "fingers": g.fingers,
+        }))),
+        "wheel": opt(e.wheel.map(|w| json!({
+            "dx": w.dx, "dy": w.dy, "c": w.c, "r": w.r, "x": opt(w.x), "y": opt(w.y),
+            "precise": w.precise,
+        }))),
         "view": opt(e.view.as_ref().map(|v| json!({
             "areas": v.areas.iter().map(|(k, a)| (k.clone(), area_json(a))).collect::<Map<_, _>>(),
             "at_end": v.at_end,

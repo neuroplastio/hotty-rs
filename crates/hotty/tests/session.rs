@@ -482,3 +482,35 @@ fn close_deletes_what_it_sent() {
     s.layout([want("a", 0, 0)]);
     assert_eq!(s.flush(&mut link, 12), "");
 }
+
+#[test]
+fn the_kind_of_pointer_is_the_last_pointer_events() {
+    let (mut s, mut link) = native();
+    assert_eq!(
+        s.pointer(),
+        hotty::POINTER_MOUSE,
+        "the mouse until the first"
+    );
+    for (kind, want) in [
+        ("touch", hotty::POINTER_TOUCH),
+        ("pen", hotty::POINTER_PEN),
+        ("eraser", hotty::POINTER_MOUSE),
+        ("touch", hotty::POINTER_TOUCH),
+    ] {
+        link.bytes(
+            hotty::host::encode_event(&hotty::Event {
+                kind: hotty::kind::POINTER.into(),
+                pointer: kind.into(),
+                ..hotty::Event::default()
+            })
+            .as_bytes(),
+            10,
+        );
+        let Some(SessionMessage::Event(e)) = s.poll(&mut link, 10) else {
+            panic!("the pointer event reaches the program");
+        };
+        assert_eq!((e.kind.as_str(), e.surface), ("pointer", None));
+        assert_eq!(s.pointer(), want, "after {kind}");
+        assert_eq!(link.pointer(), want, "the link keeps it too");
+    }
+}

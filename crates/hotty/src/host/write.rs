@@ -257,12 +257,17 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
     let int_field = |k: &'static str, v: Option<i64>| v.and_then(|v| some(k, move |w| int(w, v)));
     let button = e.button.map(i64::from);
     let area_field = || e.area.and_then(|a| some("area", move |w| area(w, &a)));
+    let pointer = (!e.pointer.is_empty()).then_some(e.pointer.as_str());
+    let pointer_field = || pointer.and_then(|p| some("pointer", move |w| w.str(p)));
+    let float_field = |k: &'static str, v: f64| some(k, move |w| w.float(v));
+    let finger = e.finger.map(i64::from);
     match e.kind.as_str() {
         kind::CLICK | kind::AUX_CLICK => {
             let strings = [
                 ("href", e.link.as_ref().map(|l| l.href.as_str())),
                 ("url", e.link.as_ref().and_then(|l| l.url.as_deref())),
                 ("value", e.value.as_deref()),
+                ("pointer", pointer.filter(|_| e.kind == kind::CLICK)),
             ];
             let count = [("count", e.count.filter(|&n| n > 1).map(i64::from))];
             let aux = [("button", button), ("c", e.c), ("r", e.r)];
@@ -306,6 +311,7 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                 int_field("button", button.filter(|_| e.kind == kind::PRESS)),
                 int_field("c", e.c),
                 int_field("r", e.r),
+                pointer_field(),
             ];
             if f.iter().all(Option::is_none) {
                 return None;
@@ -363,12 +369,56 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                     int_field("y", d.y),
                     int_field("tx", d.tx),
                     int_field("ty", d.ty),
+                    int_field("finger", finger),
                     int_field(
                         "button",
                         button.filter(|&b| e.kind == kind::DRAG_START && b != 0),
                     ),
+                    pointer_field().filter(|_| e.kind == kind::DRAG_START),
+                    (e.cut && e.kind == kind::DRAG_END)
+                        .then(|| some("cut", |w| w.bool(true)))
+                        .flatten(),
                 ],
             );
+        }
+        kind::GESTURE_START | kind::GESTURE | kind::GESTURE_END => {
+            let g = e.gesture?;
+            let start = e.kind == kind::GESTURE_START;
+            fields(
+                &mut w,
+                vec![
+                    (!start).then(|| float_field("scale", g.scale)).flatten(),
+                    (!start).then(|| float_field("angle", g.angle)).flatten(),
+                    int_field("c", Some(g.c)),
+                    int_field("r", Some(g.r)),
+                    int_field("x", g.x),
+                    int_field("y", g.y),
+                    int_field("fingers", Some(i64::from(g.fingers))),
+                    int_field("mods", mods.filter(|_| start)),
+                    pointer_field().filter(|_| start),
+                ],
+            );
+        }
+        kind::WHEEL => {
+            let h = e.wheel?;
+            fields(
+                &mut w,
+                vec![
+                    float_field("dx", h.dx),
+                    float_field("dy", h.dy),
+                    int_field("c", Some(h.c)),
+                    int_field("r", Some(h.r)),
+                    int_field("x", h.x),
+                    int_field("y", h.y),
+                    int_field("mods", mods),
+                    pointer_field(),
+                    some("precise", move |w| w.bool(h.precise)),
+                ],
+            );
+        }
+        kind::POINTER => {
+            pointer?;
+            fields(&mut w, vec![pointer_field()]);
         }
         kind::HOVER => {
             let h = e.hover?;
@@ -416,10 +466,13 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
 /// `e` and `t` (left out when empty), and its detail. The detail is the
 /// event's payload when it has one, as it came, so a relay passes on what
 /// it does not read; otherwise what the event carries for its kind, each
-/// field as its type. A `command` or a `caps` event names no surface.
+/// field as its type, and only on the kinds that carry it: what 0.10 added
+/// (`pointer`, `finger`, `cut`, `gesture`, `wheel`) is written where it is
+/// set, so a host leaves it unset in a 0.9 session (HOST.md §5). A
+/// `command`, a `caps` or a `pointer` event names no surface.
 pub fn encode_event(e: &Event) -> String {
     let mut c = Control::from([("a", "ev")]);
-    if !matches!(e.kind.as_str(), kind::COMMAND | kind::CAPS)
+    if !matches!(e.kind.as_str(), kind::COMMAND | kind::CAPS | kind::POINTER)
         && let Some(s) = &e.surface
     {
         c.set("s", s.as_str());

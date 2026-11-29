@@ -767,6 +767,178 @@ fn events_read_back() {
 }
 
 #[test]
+fn what_0_10_adds_reads_back() {
+    let drag = Some(Drag {
+        c: 1,
+        r: 0,
+        x: Some(2),
+        ..Drag::default()
+    });
+    let events = vec![
+        Event {
+            pointer: POINTER_TOUCH.into(),
+            count: Some(1),
+            ..ev(kind::CLICK, Some("s"), "ok")
+        },
+        Event {
+            pointer: POINTER_MOUSE.into(),
+            ..ev(kind::PRESS, Some("s"), "")
+        },
+        Event {
+            pointer: POINTER_PEN.into(),
+            c: Some(3),
+            r: Some(2),
+            ..ev(kind::CONTEXT_MENU, Some("s"), "row")
+        },
+        Event {
+            pointer: POINTER_TOUCH.into(),
+            finger: Some(1),
+            button: Some(BUTTON_PRIMARY),
+            drag,
+            ..ev(kind::DRAG_START, Some("s"), "fa")
+        },
+        Event {
+            finger: Some(0),
+            drag,
+            ..ev(kind::DRAG, Some("s"), "fb")
+        },
+        Event {
+            finger: Some(1),
+            cut: true,
+            drag,
+            ..ev(kind::DRAG_END, Some("s"), "")
+        },
+        Event {
+            pointer: POINTER_TOUCH.into(),
+            mods: MOD_CTRL,
+            gesture: Some(Gesture {
+                c: 5,
+                r: 1,
+                x: Some(3),
+                y: Some(1),
+                fingers: 2,
+                ..Gesture::default()
+            }),
+            ..ev(kind::GESTURE_START, Some("s"), "map")
+        },
+        Event {
+            gesture: Some(Gesture {
+                c: 6,
+                r: -1,
+                scale: 1.5,
+                angle: -22.5,
+                fingers: 3,
+                ..Gesture::default()
+            }),
+            ..ev(kind::GESTURE, Some("s"), "map")
+        },
+        Event {
+            gesture: Some(Gesture {
+                c: 6,
+                r: 1,
+                scale: 2.0,
+                angle: 540.0,
+                fingers: 2,
+                ..Gesture::default()
+            }),
+            ..ev(kind::GESTURE_END, Some("s"), "map")
+        },
+        Event {
+            pointer: POINTER_MOUSE.into(),
+            mods: MOD_CTRL,
+            wheel: Some(Wheel {
+                dx: 0.0,
+                dy: -40.5,
+                c: 3,
+                r: 0,
+                x: None,
+                y: Some(1),
+                precise: true,
+            }),
+            ..ev(kind::WHEEL, Some("s"), "cv")
+        },
+        Event {
+            pointer: POINTER_MOUSE.into(),
+            wheel: Some(Wheel {
+                dx: 8.0,
+                c: 1,
+                r: 1,
+                ..Wheel::default()
+            }),
+            ..ev(kind::WHEEL, Some("s"), "cv")
+        },
+        Event {
+            pointer: POINTER_TOUCH.into(),
+            ..ev(kind::POINTER, None, "")
+        },
+    ];
+    for want in events {
+        let s = encode_event(&want);
+        let mut got = event_of(s.clone());
+        got.message = Message::default();
+        assert_eq!(got, want, "{s:?}");
+    }
+}
+
+#[test]
+fn what_0_10_adds_is_written_only_where_set_and_on_its_kinds() {
+    // Unset, as in a 0.9 session: a press on nothing with an id has no
+    // detail, and a drag's events no finger, pointer or cut.
+    let press = event_of(encode_event(&ev(kind::PRESS, Some("s"), "")));
+    assert!(press.message.payload.is_empty());
+    let drag = Some(Drag::default());
+    let end = event_of(encode_event(&Event {
+        drag,
+        ..ev(kind::DRAG_END, Some("s"), "")
+    }));
+    assert_eq!(
+        (end.finger, end.cut, end.pointer.as_str()),
+        (None, false, "")
+    );
+    // A pointer on a drag's drag and a cut on its dragstart are not theirs.
+    let e = event_of(encode_event(&Event {
+        pointer: POINTER_TOUCH.into(),
+        cut: true,
+        drag,
+        ..ev(kind::DRAG, Some("s"), "")
+    }));
+    assert!(!e.message.payload.windows(3).any(|w| w == b"cut"));
+    assert!(!e.message.payload.windows(7).any(|w| w == b"pointer"));
+    // A gesturestart has no scale or angle; a gesture no mods or pointer.
+    let g = Some(Gesture {
+        fingers: 2,
+        ..Gesture::default()
+    });
+    let start = encode_event(&Event {
+        gesture: g,
+        ..ev(kind::GESTURE_START, Some("s"), "map")
+    });
+    let start = event_of(start);
+    assert!(!start.message.payload.windows(5).any(|w| w == b"scale"));
+    let moved = event_of(encode_event(&Event {
+        gesture: g,
+        mods: MOD_CTRL,
+        pointer: POINTER_TOUCH.into(),
+        ..ev(kind::GESTURE, Some("s"), "map")
+    }));
+    assert_eq!((moved.mods, moved.pointer.as_str()), (0, ""));
+    // The pointer event and a wheel's pixels: no surface, and floats.
+    let p = command(encode_event(&Event {
+        pointer: POINTER_PEN.into(),
+        ..ev(kind::POINTER, Some("s"), "x")
+    }));
+    assert_eq!((p.get("s"), p.get("t")), (None, Some("x")));
+    let w = event_of(encode_event(&Event {
+        wheel: Some(Wheel {
+            dy: 2.0,
+            ..Wheel::default()
+        }),
+        ..ev(kind::WHEEL, Some("s"), "cv")
+    }));
+    assert_eq!(w.wheel.map(|w| w.dy), Some(2.0));
+}
+
+#[test]
 fn a_primary_press_is_written_with_no_button_c_or_r() {
     let s = encode_event(&Event {
         area: Some(Area {
