@@ -469,16 +469,16 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
 /// field as its type, and only on the kinds that carry it: what 0.10 added
 /// (`pointer`, `finger`, `cut`, `gesture`, `wheel`) is written where it is
 /// set, so a host leaves it unset in a 0.9 session (HOST.md §5). A
-/// `command`, a `caps` or a `pointer` event names no surface.
+/// `command`, a `caps` or a `pointer` event is the terminal's, and names
+/// neither a surface nor an element (SPEC §9).
 pub fn encode_event(e: &Event) -> String {
     let mut c = Control::from([("a", "ev")]);
-    if !matches!(e.kind.as_str(), kind::COMMAND | kind::CAPS | kind::POINTER)
-        && let Some(s) = &e.surface
-    {
+    let terminal = matches!(e.kind.as_str(), kind::COMMAND | kind::CAPS | kind::POINTER);
+    if !terminal && let Some(s) = &e.surface {
         c.set("s", s.as_str());
     }
     c.set("e", e.kind.as_str());
-    if !e.target.is_empty() {
+    if !terminal && !e.target.is_empty() {
         c.set("t", e.target.as_str());
     }
     if !e.message.payload.is_empty() {

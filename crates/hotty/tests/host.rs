@@ -922,12 +922,17 @@ fn what_0_10_adds_is_written_only_where_set_and_on_its_kinds() {
         ..ev(kind::GESTURE, Some("s"), "map")
     }));
     assert_eq!((moved.mods, moved.pointer.as_str()), (0, ""));
-    // The pointer event and a wheel's pixels: no surface, and floats.
+    // The terminal's events name no surface and no element (SPEC §9),
+    // and a wheel's pixels are floats.
     let p = command(encode_event(&Event {
         pointer: POINTER_PEN.into(),
         ..ev(kind::POINTER, Some("s"), "x")
     }));
-    assert_eq!((p.get("s"), p.get("t")), (None, Some("x")));
+    assert_eq!((p.get("s"), p.get("t")), (None, None));
+    for k in [kind::COMMAND, kind::CAPS] {
+        let c = command(encode_event(&ev(k, Some("s"), "x")));
+        assert_eq!((c.get("s"), c.get("t")), (None, None), "{k}");
+    }
     let w = event_of(encode_event(&Event {
         wheel: Some(Wheel {
             dy: 2.0,
