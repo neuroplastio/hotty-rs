@@ -154,6 +154,14 @@ impl Message {
             e.c = int_of("c");
             e.r = int_of("r");
         }
+        // A tap's step in an element with `data-steps` (V11, provisional).
+        if k == "press" && (int_of("x").is_some() || int_of("y").is_some()) {
+            e.drag = Some(Drag {
+                x: int_of("x"),
+                y: int_of("y"),
+                ..Drag::default()
+            });
+        }
         if matches!(k, "click" | "press" | "contextmenu" | "auxclick") {
             e.area = d.and_then(|d| body::area(d.get("area")?));
         }
@@ -399,7 +407,9 @@ pub struct Event {
     pub link: Option<Link>,
     /// `r`: a `fit`'s rows.
     pub fit_rows: Option<u32>,
-    /// Where a drag's pointer is: `dragstart`, `drag`, `dragend`.
+    /// Where a drag's pointer is: `dragstart`, `drag`, `dragend`; and a
+    /// tap's `press` steps in an element with `data-steps` (`x`, `y`
+    /// only).
     pub drag: Option<Drag>,
     /// Where a `hover` says the pointer is.
     pub hover: Option<Hover>,

@@ -8,7 +8,7 @@
 
 use crate::control::Control;
 use crate::encode::encode_plain;
-use crate::messages::{Area, Caps, Error, Event, HitCell, Message};
+use crate::messages::{Area, Caps, Drag, Error, Event, HitCell, Message};
 use crate::msgpack::Writer;
 use crate::{VERSIONS, code, kind};
 
@@ -312,6 +312,10 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                 int_field("c", e.c),
                 int_field("r", e.r),
                 pointer_field(),
+                // A tap's step in an element with `data-steps`, as a
+                // drag's (V11, provisional).
+                int_field("x", press_step(e, |d| d.x)),
+                int_field("y", press_step(e, |d| d.y)),
             ];
             if f.iter().all(Option::is_none) {
                 return None;
@@ -471,6 +475,14 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
 /// set, so a host leaves it unset in a 0.9 session (HOST.md §5). A
 /// `command`, a `caps` or a `pointer` event is the terminal's, and names
 /// neither a surface nor an element (SPEC §9).
+/// A `press`'s step along one axis, which it keeps in [`Event::drag`].
+fn press_step(e: &Event, axis: fn(&Drag) -> Option<i64>) -> Option<i64> {
+    e.drag
+        .as_ref()
+        .filter(|_| e.kind == kind::PRESS)
+        .and_then(axis)
+}
+
 pub fn encode_event(e: &Event) -> String {
     let mut c = Control::from([("a", "ev")]);
     let terminal = matches!(e.kind.as_str(), kind::COMMAND | kind::CAPS | kind::POINTER);
