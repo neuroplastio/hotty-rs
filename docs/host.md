@@ -66,8 +66,18 @@ split.feed(&program_output, &mut |o| match o {
   treats `hit` as a query, implying level 0 with or without `n`.
 - **`quiet_of`** says how much of a reply a command asks for, and
   **`answer_in`** the version a query is answered in, the highest of
-  `hotty::VERSIONS` (0.10 and 0.9) it lists, or `None`; **`speaks`** whether
+  `hotty::VERSIONS` (0.11 and 0.10) it lists, or `None`; **`speaks`** whether
   it lists one.
+- **`placement_of`** reads `pace` with the other flags, `None` when it is
+  left out. **`edit_of`** reads an `a=edit` into `EditTake { names, pace }`
+  (SPEC §10.6): with `pace` the terminal's stream is paced, and a held
+  key's repeats merge into one `command` with `times`.
+- **`answer_of`** reads the `ack` any command carries into `Answer {
+  surface, ack }`, `surface` `None` for the terminal's stream, or returns
+  `EINVAL` for one that is not a whole number up to 2^53 − 1 (SPEC §9.10).
+  `a=ready` is a command that carries `ack` and does nothing else. A host
+  reads neither in a 0.10 session, where `ack` is a key it does not know
+  and `a=ready` is `EINVAL`.
 
 ## Writing back
 
@@ -75,9 +85,9 @@ split.feed(&program_output, &mut |o| match o {
   `s` and names its action, with the keys a reply adds (a placement's `c`
   and `r`) or the error's code and detail.
 - **`reply_query`**: the capabilities to a query that lists a version of
-  `VERSIONS`, with `v` set to `answer_in`'s (a host that speaks 0.9 too keeps
-  that session as 0.9 has it, HOST.md §5), and `EVERSION` to one that
-  doesn't, its detail `0.9,0.10`. **`caps_body`** is the capabilities
+  `VERSIONS`, with `v` set to `answer_in`'s (a host that speaks 0.10 too
+  keeps that session as 0.10 has it, HOST.md §5), and `EVERSION` to one
+  that doesn't, its detail `0.10,0.11`. **`caps_body`** is the capabilities
   alone.
 - **`reply_hit`** answers a hit query with a `hotty::HitCell`: the target
   `t`, empty for none, and the steps `tx` and `ty` where it has them (SPEC
@@ -94,8 +104,14 @@ split.feed(&program_output, &mut |o| match o {
   touch's drag; `cut` on a `dragend` something other than the release
   ended; `gesture` (`Gesture`) on `gesturestart`, `gesture` and
   `gestureend`; `wheel` (`Wheel`) on `wheel`. Each is written only for
-  the kinds that carry it, and only when set. In a 0.9 session leave them
-  unset, and send none of 0.10's kinds (HOST.md §5).
+  the kinds that carry it, and only when set.
+- **What 0.11 adds** is typed the same way (SPEC §9, §9.1, §9.4, §10.6):
+  `move_` (`Move`: the cell, steps, `mods` and `pointer`, or `out`) for a
+  `move` event; `step` (`Step`, `x` and `y`) on a `click`, `press`,
+  `auxclick` and `contextmenu`; a drag's `points` (`Point { x, y, ms }`,
+  written as `pts`) and `pressure`, on `drag` and `dragend`, always written
+  as floats; a `command`'s `times` when above 1. In a 0.10 session leave
+  them unset, and send no `move` (HOST.md §5).
 
 Nothing written is compressed: a host never compresses (SPEC §3.3).
 
@@ -127,10 +143,13 @@ drop wheels along an axis the surface's document scrolls. Otherwise
 pass the wheel on. The surface placement and the document's `scroll`
 value supply the information for the decision (SDK.md §4.5, SPEC §5.3).
 
-A relay that answers a pane's program in 0.9 while its terminal speaks
-0.10 passes the terminal's events on as they come, but for two (SPEC §15):
-it sends the `pointer` event only to a program whose session has it, and
-for a 0.9 program it drops every drag whose `finger` is above 0, so the
-program hears one finger's drag at a time. A multiplexer also sends each
+A relay that answers a pane's program in 0.10 while its terminal speaks
+0.11 passes the terminal's events on as they come. It keeps each hop's
+pacing apart (SPEC §15): it passes `pace`, the events and the answers on,
+and turns each answer's `ack` into the count of what that terminal sent,
+reading it with `hotty::ack_of` and setting it with `hotty::with_ack`
+(`hotty::Acks` keeps a program's side of the counts). An event it passes
+to a program that is not paced, or whose session is 0.10, counts for the
+terminal as read once passed. A multiplexer also sends each
 pane's program its own `pointer` event, for input in that pane, before
 what the input made (SPEC §9).

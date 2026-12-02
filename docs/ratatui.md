@@ -99,7 +99,7 @@ fn main() -> std::io::Result<()> {
 **Hints for the pointer in use.** crossterm's mouse events say nothing of
 the kind of pointer. `session.pointer()` does: `hotty::POINTER_MOUSE`,
 `POINTER_PEN` or `POINTER_TOUCH`, from the host's last `pointer` event, and
-the mouse until the first. A hotty 0.10 host sends one before the input it
+the mouse until the first. A host sends one before the input it
 is about, so the kind is right when the press arrives:
 
 ```rust
@@ -109,8 +109,6 @@ let hint = if session.pointer() == hotty::POINTER_TOUCH {
     "right-click for options"
 };
 ```
-
-A 0.9 host sends none, and the kind stays the mouse.
 
 **The session reads the terminal itself.** A host answers on the
 terminal's input, among the keys, and crossterm's reader would take its
@@ -144,6 +142,7 @@ Use `Reader::Multiline` for a multiline field (SDK.md §3.10, §4.6).
 | `.whole(rect)` | the whole surface, where it reaches past the area it renders into: a surface scrolled partly out of view |
 | `.keep(true)` | hide it, rather than delete it, when a frame doesn't render it |
 | `.press(true)`, `.fit(true)`, `.hover(true)` | ask for `press`, `fit` and `hover` events |
+| `.pace(true)` | its frequent events paced by the program's answers (SPEC §9.10); the session answers as the program reads and polls |
 | `.scroll(axes)` | let the host scroll the document itself: `hotty::SCROLL_VERTICAL`, `SCROLL_HORIZONTAL` |
 | `.z(n)` | above or below the surfaces it overlaps |
 

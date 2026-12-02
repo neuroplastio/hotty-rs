@@ -24,7 +24,7 @@ commit for builds you can reproduce:
 hotty = { git = "https://github.com/neuroplastio/hotty-rs" }
 ```
 
-It speaks hotty 0.10 and 0.9. Its `Terminal` is Unix's: it opens `/dev/tty`. It
+It speaks hotty 0.11 and 0.10. Its `Terminal` is Unix's: it opens `/dev/tty`. It
 needs Rust 1.88 or later.
 
 ## Hello
@@ -60,7 +60,7 @@ What each step does:
 - **`Terminal::open`** opens the process's terminal, whatever its standard
   streams are, so `x=$(hello)` still draws on the screen. It fails when
   there is no terminal; then the program writes plain data.
-- **`detect`** asks the terminal whether it is a host of hotty 0.10 or 0.9, and
+- **`detect`** asks the terminal whether it is a host of hotty 0.11 or 0.10, and
   waits until the answer is in: at once on a host, 150 ms on a terminal
   that answers only its device attributes, 1.5 s at most.
 - **`print`** sends the document and places it at the cursor, in one
@@ -171,10 +171,25 @@ What the program hears follows the input:
   `wheel` with `event.wheel`: `dx` and `dy` in CSS pixels, the cell, and
   `precise`. Zoom on a wheel that is not precise or has `MOD_CTRL`, pan on
   a precise one.
+- **Every point of a stroke.** `data-on="drag path"` gives each `drag` and
+  `dragend` `event.drag.points`, every point since the event before, each
+  `x`, `y` and the `ms` since the press, and a pen's `pressure` at each.
+  Draw through them; `x` and `y` alone are the last.
+- **Where the pointer is.** `data-on="move"` sends `move` while no button
+  is held, at most once a frame, with `event.move_`: the cell and steps,
+  or `out` when the pointer leaves.
+- **Where a tap landed.** On an element with `data-steps`, a pointer's
+  `click`, `press`, `auxclick` and `contextmenu` carry `event.step`.
 
-A whiteboard is `data-on="drag gesture wheel aux"` with `touch-action:
-none`. A 0.9 host sends none of this (`Caps::v`): offer keys or controls
-to zoom and pan there.
+A whiteboard is `data-on="drag path gesture wheel aux"` with
+`touch-action: none`, placed with `pace` (`Placement { pace: Some(true),
+.. }`): the host then merges drags, moves and wheels while the program is
+busy, and the program answers each round. The `Session` and `Link` stamp
+every command with the count it answers, and the `Session` sends `ready`
+when nothing else went; a program on the `Terminal` alone calls
+`Terminal::ready` once it has handled what it read (SPEC §9.10, SDK.md
+§4.9). A paced surface that is never answered holds its drags. A 0.10
+host paces nothing and sends none of 0.11's fields (`Caps::v`).
 
 ## Next
 
