@@ -19,7 +19,8 @@ pub fn ack_of(message: &Message) -> Option<u64> {
 }
 
 pub(crate) fn parse_ack(v: &str) -> Option<u64> {
-    if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) {
+    if v.is_empty() || !v.bytes().all(|b| b.is_ascii_digit()) || (v.len() > 1 && v.starts_with('0'))
+    {
         return None;
     }
     v.parse::<u64>().ok().filter(|&n| n <= MAX_INT as u64)
@@ -288,6 +289,8 @@ mod tests {
         let m = |v: &str| Message::new(Control::from([("a", "ready"), ("ack", v)]), []);
         assert_eq!(ack_of(&m("12")), Some(12));
         assert_eq!(ack_of(&m("-1")), None);
+        assert_eq!(ack_of(&m("07")), None);
+        assert_eq!(ack_of(&m("0")), Some(0));
         assert_eq!(ack_of(&m("")), None);
         assert_eq!(ack_of(&m("9007199254740992")), None);
         assert_eq!(ack_of(&Message::default()), None);

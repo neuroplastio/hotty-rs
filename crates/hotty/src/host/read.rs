@@ -452,7 +452,7 @@ pub fn answer_of(m: &Message) -> Result<Option<Answer>, Error> {
     let ack = crate::acks::parse_ack(v).ok_or_else(|| {
         invalid(
             m,
-            "ack is a whole number from 0 to 2^53 - 1, in decimal",
+            "ack is a whole number from 0 to 2^53 - 1, in decimal without leading zeros",
             None,
         )
     })?;
