@@ -8,6 +8,11 @@
 //! everything else to one stream of [`Input`]s, in the order it arrived. What
 //! it writes waits in [`Link::take_output`] for the environment to write.
 //!
+//! It keeps the program's [`Acks`] (SDK.md §4.9): each event it hands on
+//! ([`Link::poll_input`]) is counted as read, each command it sends carries
+//! the count it answers, and [`Link::ready`] answers a paced surface where
+//! the program sends nothing else.
+//!
 //! [`Terminal`](crate::Terminal) is a Link on the process's terminal, and a
 //! [`Session`](crate::Session) stands on one. An environment that does its
 //! own I/O drives one itself:
@@ -28,6 +33,7 @@
 use std::collections::VecDeque;
 use std::fmt;
 
+use crate::acks::Acks;
 use crate::commands::{Cmd, detach, withdraw_late};
 use crate::decoder::{Decoder, Fed};
 use crate::detector::{DETECT_AFTER_DA1, DETECT_TIMEOUT, Detector, State};
@@ -173,6 +179,8 @@ pub struct Link {
     caps: Option<Caps>,
     pointer: &'static str,
     withdrawn: bool,
+    acks: Acks,
+    answered: bool,
 }
 
 impl Link {
@@ -203,6 +211,8 @@ impl Link {
             caps: None,
             pointer: crate::POINTER_MOUSE,
             withdrawn: false,
+            acks: Acks::new(),
+            answered: false,
         }
     }
 
@@ -242,14 +252,41 @@ impl Link {
     // --- output ---------------------------------------------------------
 
     /// Queues commands for the terminal, to go out with the next
-    /// [`Link::take_output`]. Nothing after [`Link::close`].
+    /// [`Link::take_output`], each stamped with the count of events it
+    /// answers ([`Acks::stamp`]). Nothing after [`Link::close`].
     pub fn send(&mut self, commands: impl fmt::Display) {
         if !self.closed {
             use fmt::Write as _;
             let mut s = String::new();
             let _ = write!(s, "{commands}");
-            self.out.extend_from_slice(s.as_bytes());
+            let stamped = self.acks.stamp(&s);
+            self.out.extend_from_slice(stamped.as_bytes());
         }
+    }
+
+    /// Queues [`ready`](crate::ready) for each paced surface, and the
+    /// terminal's stream where it is paced, whose events the program read
+    /// since the last command that went there (SPEC §9.10, SDK.md §4.9): a
+    /// program that sends nothing after what it read calls it, or the host
+    /// holds the surface's events. Nothing in a 0.10 session.
+    pub fn ready(&mut self) {
+        if !self.closed {
+            let r = self.acks.ready();
+            self.out.extend_from_slice(r.as_bytes());
+        }
+    }
+
+    /// The counts the program answers with: what it has read, and what
+    /// went where (SDK.md §4.9).
+    pub fn acks(&self) -> &Acks {
+        &self.acks
+    }
+
+    /// The counts, to stamp what the program writes some other way, as a
+    /// [`Session`](crate::Session)'s frames, or to start a surface's again
+    /// ([`Acks::reset`]).
+    pub fn acks_mut(&mut self) -> &mut Acks {
+        &mut self.acks
     }
 
     /// What is queued for the terminal, to write in one write.
@@ -491,6 +528,7 @@ impl Link {
                     let caps = d.caps().cloned();
                     self.native = true;
                     self.caps.clone_from(&caps);
+                    self.begin_stream();
                     self.queue.push_back(Input::Host(caps));
                 } else {
                     self.on_detect();
@@ -581,9 +619,16 @@ impl Link {
         }
     }
 
-    /// The next input no call waits for, in the order it arrived.
+    /// The next input no call waits for, in the order it arrived. An event
+    /// is counted as read as it is handed on ([`Acks::read`]).
     pub fn poll_input(&mut self) -> Option<Input> {
-        self.queue.pop_front()
+        let input = self.queue.pop_front()?;
+        if let Input::Message(m) = &input
+            && let Some(e) = m.event()
+        {
+            self.acks.read(&e);
+        }
+        Some(input)
     }
 
     /// Whether inputs are queued.
@@ -765,6 +810,7 @@ impl Link {
         if let Some(k) = &self.known {
             self.native = k.native;
             self.caps.clone_from(&k.caps);
+            self.begin_stream();
             return;
         }
         let mut d = Detector::new(QUERY_N).late(self.late || late);
@@ -785,7 +831,19 @@ impl Link {
         {
             self.native = d.state() == State::Native;
             self.caps = d.caps().cloned();
+            if !self.answered {
+                self.answered = true;
+                self.begin_stream();
+            }
         }
+    }
+
+    // The query was answered: the stream's count starts at 0, in the
+    // version the host answered in.
+    fn begin_stream(&mut self) {
+        let v = self.caps.as_ref().and_then(|c| c.v.as_deref());
+        self.acks.set_version(v.unwrap_or(crate::VERSION));
+        self.acks.reset_stream();
     }
 
     /// Whether detection was started ([`Link::detect`]).

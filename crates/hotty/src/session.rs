@@ -19,6 +19,12 @@
 //!   The adapter hands the Session what the framework writes
 //!   ([`Session::watch`]), or says when it redrew ([`Session::relayout`]),
 //!   and the Session asks for a new layout.
+//! - **Answers.** The link counts each event the Session hands the program,
+//!   and [`Session::flush`] stamps every command with the count it answers,
+//!   then adds [`ready`](crate::ready) for each paced surface ([`Want::pace`])
+//!   whose events were read and that got nothing else (SPEC §9.10, SDK.md
+//!   §4.9): a program that paces its surfaces needs no code of its own to
+//!   answer them.
 //!
 //! In a terminal that is not a host the mode is [`Mode::Text`], and the
 //! Session sends nothing: the program draws everything in cells.
@@ -122,6 +128,11 @@ pub struct Want<'a> {
     /// A `hover` event each time the element under the pointer changes
     /// (SPEC §9.4).
     pub hover: bool,
+    /// Its frequent events paced by the program's answers (SPEC §9.10): the
+    /// host holds and merges drags, moves, wheels and the like while the
+    /// program has not answered the last ones, which the Session's flush
+    /// does. Sent, as press, fit and hover are, only when it changes.
+    pub pace: bool,
     /// The axes the host scrolls the document along itself (SPEC §5.3): a
     /// bitmask of [`SCROLL_VERTICAL`](crate::SCROLL_VERTICAL) and
     /// [`SCROLL_HORIZONTAL`](crate::SCROLL_HORIZONTAL). It goes out with the
@@ -146,6 +157,7 @@ impl<'a> Want<'a> {
             press: false,
             fit: false,
             hover: false,
+            pace: false,
             scroll: 0,
             doc: Box::new(doc),
         }
@@ -163,6 +175,7 @@ impl fmt::Debug for Want<'_> {
             .field("press", &self.press)
             .field("fit", &self.fit)
             .field("hover", &self.hover)
+            .field("pace", &self.pace)
             .field("scroll", &self.scroll)
             .finish_non_exhaustive()
     }
@@ -235,6 +248,7 @@ struct Flags {
     press: bool,
     fit: bool,
     hover: bool,
+    pace: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -278,6 +292,9 @@ pub struct Session {
     learned: usize,
     closed: bool,
     out: String,
+    // Surfaces whose documents went out as new to the host since the last
+    // flush: their counts start again (SDK.md §4.9).
+    fresh: Vec<String>,
     messages: VecDeque<SessionMessage>,
     relayout_due: bool,
     ping_at: Option<u64>,
@@ -563,6 +580,9 @@ impl Session {
                     d = d.n(self.mark_n);
                 }
                 self.queue(d);
+                if !has {
+                    self.fresh.push(w.name.clone());
+                }
                 self.counts.docs += 1;
                 self.has_doc.insert(w.name.clone());
                 self.scroll.insert(w.name.clone(), w.scroll);
@@ -583,6 +603,7 @@ impl Session {
                     press: w.press,
                     fit: w.fit,
                     hover: w.hover,
+                    pace: w.pace,
                 },
             };
             if self.placed.get(&w.name) != Some(&p) {
@@ -602,6 +623,7 @@ impl Session {
                     hover: changed(have.hover, p.flags.hover),
                     keep_cursor: true,
                     backdrop: false,
+                    pace: changed(have.pace, p.flags.pace),
                 };
                 self.queue(place_at(&w.name, at.x as u32, at.y as u32, &placement));
                 self.counts.places += 1;
@@ -706,11 +728,20 @@ impl Session {
         }
     }
 
-    /// What is queued, to write with the frame: empty when nothing is. A
-    /// ping waiting goes at its end, so that its pong says the terminal took
-    /// the frame written before it.
+    /// What is queued, to write with the frame: empty when nothing is. Each
+    /// command carries the count of events it answers, and the paced
+    /// surfaces whose events were read and that got nothing else get
+    /// [`ready`](crate::ready) (SDK.md §4.9). A ping waiting goes at its
+    /// end, so that its pong says the terminal took the frame written
+    /// before it.
     pub fn flush(&mut self, link: &mut Link, now: u64) -> String {
-        let mut s = std::mem::take(&mut self.out);
+        for name in self.fresh.drain(..) {
+            link.acks_mut().reset(&name);
+        }
+        let mut s = link.acks_mut().stamp(&std::mem::take(&mut self.out));
+        if !self.closed {
+            s.push_str(&link.acks_mut().ready());
+        }
         self.sent += s.len();
         if self.mark_n != 0 && self.mark_at.is_none() {
             self.mark_at = Some(now); // the mark goes with this frame

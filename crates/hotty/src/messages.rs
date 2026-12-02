@@ -129,6 +129,7 @@ impl Message {
                 | "dragend"
                 | "gesturestart"
                 | "wheel"
+                | "move"
         ) {
             e.mods = int_of("mods")
                 .and_then(|m| u32::try_from(m).ok())
@@ -136,7 +137,14 @@ impl Message {
         }
         if matches!(
             k,
-            "click" | "press" | "contextmenu" | "dragstart" | "gesturestart" | "wheel" | "pointer"
+            "click"
+                | "press"
+                | "contextmenu"
+                | "dragstart"
+                | "gesturestart"
+                | "wheel"
+                | "move"
+                | "pointer"
         ) {
             e.pointer = str_of("pointer").unwrap_or_default();
         }
@@ -156,6 +164,8 @@ impl Message {
         }
         if matches!(k, "click" | "press" | "contextmenu" | "auxclick") {
             e.area = d.and_then(|d| body::area(d.get("area")?));
+            let (x, y) = (int_of("x"), int_of("y"));
+            e.step = (x.is_some() || y.is_some()).then_some(Step { x, y });
         }
         if matches!(k, "click" | "auxclick") {
             e.link = str_of("href").map(|href| Link {
@@ -186,6 +196,13 @@ impl Message {
                         y: int_of("y"),
                         tx: int_of("tx"),
                         ty: int_of("ty"),
+                        points: d
+                            .and_then(|d| body::points(d.get("pts")?))
+                            .unwrap_or_default(),
+                        pressure: d
+                            .and_then(|d| d.get("pressure")?.as_array())
+                            .map(|a| a.iter().filter_map(Value::as_float).collect())
+                            .unwrap_or_default(),
                     });
                 }
             }
@@ -235,6 +252,24 @@ impl Message {
                     None
                 };
             }
+            "move" => {
+                e.move_ = if bool_of("out") == Some(true) {
+                    Some(Move {
+                        out: true,
+                        ..Move::default()
+                    })
+                } else if let (Some(c), Some(r)) = (int_of("c"), int_of("r")) {
+                    Some(Move {
+                        c: Some(c),
+                        r: Some(r),
+                        x: int_of("x"),
+                        y: int_of("y"),
+                        out: false,
+                    })
+                } else {
+                    None
+                };
+            }
             "view" => e.view = d.map(body::view),
             "command" => {
                 e.command = str_of("name").map(|name| {
@@ -244,6 +279,9 @@ impl Message {
                         key: str_of("key").unwrap_or_default(),
                         has_text: text.is_some(),
                         text: text.unwrap_or_default(),
+                        times: int_of("times")
+                            .filter(|&n| n > 1)
+                            .map_or(1, |n| u32::try_from(n).unwrap_or(u32::MAX)),
                     }
                 })
             }
@@ -403,6 +441,16 @@ pub struct Event {
     pub drag: Option<Drag>,
     /// Where a `hover` says the pointer is.
     pub hover: Option<Hover>,
+    /// Where a `move` says the pointer is over its element, or that it left
+    /// (SPEC §9.4); its modifier keys are [`Event::mods`] and its kind of
+    /// pointer [`Event::pointer`]. `Move` in SDK.md, `move` being a Rust
+    /// keyword.
+    pub move_: Option<Move>,
+    /// `x` and `y`: the pointer's step in `t`, for a `t` with `data-steps`,
+    /// on a pointer's `click`, `press`, `auxclick` and `contextmenu` (SPEC
+    /// §9, *Steps*): where a tap or a right click landed. `None` where the
+    /// detail has neither, as from the keyboard.
+    pub step: Option<Step>,
     /// `area`: the element's cells on a `click`, `press`, `contextmenu` or
     /// `auxclick` (SPEC §9).
     pub area: Option<Area>,
@@ -428,12 +476,12 @@ pub struct Event {
     /// A `caps` event's capabilities that changed, as [`Event::changed`] reads them.
     pub changed: Option<Caps>,
     /// `pointer`: the kind of pointer that made a `click`, `press`,
-    /// `contextmenu`, `dragstart`, `gesturestart` or `wheel`, and the kind a
-    /// `pointer` event says the user moved to (SPEC §9): `"mouse"`, `"pen"`,
-    /// `"touch"` ([`POINTER_MOUSE`](crate::POINTER_MOUSE), …) or a later
-    /// kind, as it came, which a program takes as the mouse. Empty when
-    /// absent: from the keyboard, on what follows a `dragstart` or a
-    /// `gesturestart`, and in a 0.9 session.
+    /// `contextmenu`, `dragstart`, `gesturestart`, `wheel` or `move`, and
+    /// the kind a `pointer` event says the user moved to (SPEC §9):
+    /// `"mouse"`, `"pen"`, `"touch"` ([`POINTER_MOUSE`](crate::POINTER_MOUSE),
+    /// …) or a later kind, as it came, which a program takes as the mouse.
+    /// Empty when absent: from the keyboard, and on what follows a
+    /// `dragstart` or a `gesturestart`.
     pub pointer: String,
     /// `finger`: a touch's drag's finger, the lowest number no finger down
     /// held when it touched, 0 for the first (SPEC §9.1); `None` for a
@@ -489,7 +537,7 @@ pub struct Link {
 
 /// Where a drag's pointer is (SPEC §9.1); the modifier keys held are the
 /// event's `mods`.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Drag {
     /// The surface's column under the pointer, from 0 at its top left (not
     /// its window's); it goes on past its edges.
@@ -504,6 +552,60 @@ pub struct Drag {
     pub tx: Option<i64>,
     /// The step down `t`'s height.
     pub ty: Option<i64>,
+    /// `pts`: a precise drag's points (an element with `path` beside
+    /// `drag`, SPEC §9.1), every move the platform reported since the
+    /// event before, oldest first, the last at `x` and `y`; none where the
+    /// detail has none, as on a `dragstart`, and from a 0.10 host.
+    pub points: Vec<Point>,
+    /// `pressure`: a pen's pressure at each of [`Drag::points`], from 0 to
+    /// 1; none for a mouse's or a touch's drag, or a host that cannot read
+    /// it.
+    pub pressure: Vec<f64>,
+}
+
+/// One move of a precise drag (SPEC §9.1): its steps in the element
+/// dragged, 0 along an axis without steps, and when.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Point {
+    /// The step along the element's width.
+    pub x: i64,
+    /// The step down the element's height.
+    pub y: i64,
+    /// The whole milliseconds since the drag's press, a touch's touch-down:
+    /// counted from the start, never from the point before, so a brush whose
+    /// width follows its speed reads it.
+    pub ms: i64,
+}
+
+/// Where a `move` says the pointer is over an element with `move` in its
+/// `data-on`, with no button held, or that it left (SPEC §9.4).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Move {
+    /// The surface's column under the pointer, counted as a drag's is;
+    /// `None` when out.
+    pub c: Option<i64>,
+    /// The surface's row under the pointer; `None` when out.
+    pub r: Option<i64>,
+    /// The pointer's step along the element's width, for an element with
+    /// `data-steps`.
+    pub x: Option<i64>,
+    /// The pointer's step down the element's height.
+    pub y: Option<i64>,
+    /// The pointer left the element: onto another, the cells, another
+    /// window, or a button was pressed.
+    pub out: bool,
+}
+
+/// The pointer's step in the element of a `click`, a `press`, an
+/// `auxclick` or a `contextmenu`, for an element with `data-steps` (SPEC
+/// §9, *Steps*), measured as a drag's are: at the release for a click, a
+/// tap's at its lift.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Step {
+    /// The step along the element's width; `None` where the detail has none.
+    pub x: Option<i64>,
+    /// The step down the element's height.
+    pub y: Option<i64>,
 }
 
 /// A gesture's centre and its transform since the start (SPEC §9.8): what
@@ -609,7 +711,7 @@ pub struct View {
 }
 
 /// An edit command, or a pick from the program's menu (SPEC §10.6, §10.7).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Command {
     /// `copy`, `cut`, `paste`, `undo`, `redo` or `select-all`, or a menu item's name.
     pub name: String,
@@ -619,6 +721,24 @@ pub struct Command {
     pub text: String,
     /// Whether `text` is there.
     pub has_text: bool,
+    /// `times`: the key presses a held key's repeats merged into this one
+    /// stand for (SPEC §10.6), on a paced stream ([`Edit::pace`](crate::Edit::pace));
+    /// 1 where the detail has none, never 0. A program does the command
+    /// `times` times, or what that many would do.
+    pub times: u32,
+}
+
+impl Default for Command {
+    /// A command of no name, typed once.
+    fn default() -> Command {
+        Command {
+            name: String::new(),
+            key: String::new(),
+            text: String::new(),
+            has_text: false,
+            times: 1,
+        }
+    }
 }
 
 /// A cell's size in CSS pixels (SPEC §5.3).
@@ -635,7 +755,8 @@ pub struct CellCss {
 /// ([`Event::changed`]). Each field is `None` when the host did not send it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Caps {
-    /// The protocol version the host answers in: `"0.10"` or `"0.9"`, one of [`VERSIONS`](crate::VERSIONS), which the host speaks from then on.
+    /// The protocol version the host answers in: `"0.11"` or `"0.10"`, one
+    /// of [`VERSIONS`](crate::VERSIONS), which the host speaks from then on.
     pub v: Option<String>,
     /// A cell's size in CSS pixels (`cellcss`).
     pub cell_css: Option<CellCss>,
@@ -665,7 +786,7 @@ pub struct Caps {
 
 impl Caps {
     /// Whether the host has an optional feature (SPEC §4): `passthrough`,
-    /// `hover`, `count`, `menu` or `backdrop`. Everything else a 0.10 host
+    /// `hover`, `count`, `menu` or `backdrop`. Everything else a 0.11 host
     /// does.
     pub fn has(&self, feature: &str) -> bool {
         self.features
@@ -745,22 +866,24 @@ impl Caps {
 mod body {
     use std::collections::BTreeMap;
 
-    use super::{Area, Caps, CellCss, View};
+    use super::{Area, Caps, CellCss, Point, View};
     use crate::msgpack::{self, Value};
 
-    /// A field's type: one of SPEC §3.3's four, an array of a type, a map
-    /// by its fields' types, or a map of any names to a type.
+    /// A field's type: one of SPEC §3.3's four, an array of a type, an
+    /// array of so many values of their types, a map by its fields' types,
+    /// or a map of any names to a type.
     pub(super) enum Ty {
         Int,
         Float,
         Str,
         Bool,
         Array(&'static Ty),
+        Tuple(&'static [Ty]),
         Map(&'static [(&'static str, Ty)]),
         Each(&'static Ty),
     }
 
-    use Ty::{Array, Bool, Each, Float, Int, Map, Str};
+    use Ty::{Array, Bool, Each, Float, Int, Map, Str, Tuple};
 
     pub(super) const ERROR: Ty = Map(&[("code", Str), ("detail", Str)]);
     pub(super) const HIT: Ty = Map(&[("t", Str), ("tx", Int), ("ty", Int)]);
@@ -783,6 +906,10 @@ mod body {
 
     const AREA: Ty = Map(&[("c", Int), ("r", Int), ("w", Int), ("h", Int)]);
 
+    /// A precise drag's points, each `[x, y, ms]` (SPEC §9.1).
+    const PTS: Ty = Array(&Tuple(&[Int, Int, Int]));
+    const PRESSURE: Ty = Array(&Float);
+
     const DRAG: Ty = Map(&[
         ("c", Int),
         ("r", Int),
@@ -792,6 +919,8 @@ mod body {
         ("tx", Int),
         ("ty", Int),
         ("finger", Int),
+        ("pts", PTS),
+        ("pressure", PRESSURE),
     ]);
 
     const GESTURE: Ty = Map(&[
@@ -816,6 +945,8 @@ mod body {
                 ("mods", Int),
                 ("count", Int),
                 ("pointer", Str),
+                ("x", Int),
+                ("y", Int),
             ]),
             "press" => &Map(&[
                 ("area", AREA),
@@ -824,6 +955,8 @@ mod body {
                 ("c", Int),
                 ("r", Int),
                 ("pointer", Str),
+                ("x", Int),
+                ("y", Int),
             ]),
             "contextmenu" => &Map(&[
                 ("area", AREA),
@@ -831,6 +964,8 @@ mod body {
                 ("c", Int),
                 ("r", Int),
                 ("pointer", Str),
+                ("x", Int),
+                ("y", Int),
             ]),
             "auxclick" => &Map(&[
                 ("value", Str),
@@ -841,6 +976,8 @@ mod body {
                 ("button", Int),
                 ("c", Int),
                 ("r", Int),
+                ("x", Int),
+                ("y", Int),
             ]),
             "change" => &Map(&[("checked", Bool), ("value", Str), ("rev", Int)]),
             "input" => &Map(&[("value", Str), ("rev", Int), ("sel", Array(&Int))]),
@@ -870,6 +1007,8 @@ mod body {
                 ("ty", Int),
                 ("finger", Int),
                 ("cut", Bool),
+                ("pts", PTS),
+                ("pressure", PRESSURE),
             ]),
             "gesturestart" => &Map(&[
                 ("c", Int),
@@ -896,8 +1035,17 @@ mod body {
             ]),
             "pointer" => &Map(&[("pointer", Str)]),
             "hover" => &Map(&[("c", Int), ("r", Int), ("out", Bool)]),
+            "move" => &Map(&[
+                ("c", Int),
+                ("r", Int),
+                ("x", Int),
+                ("y", Int),
+                ("mods", Int),
+                ("pointer", Str),
+                ("out", Bool),
+            ]),
             "view" => &Map(&[("in", Each(&AREA)), ("end", Bool)]),
-            "command" => &Map(&[("name", Str), ("key", Str), ("text", Str)]),
+            "command" => &Map(&[("name", Str), ("key", Str), ("text", Str), ("times", Int)]),
             "caps" => &CAPS,
             _ => return None,
         })
@@ -908,6 +1056,9 @@ mod body {
             (Int, Value::Int(_)) | (Float, Value::Float(_)) | (Str, Value::Str(_)) => true,
             (Bool, Value::Bool(_)) => true,
             (Array(t), Value::Array(a)) => a.iter().all(|v| is(v, t)),
+            (Tuple(ts), Value::Array(a)) => {
+                a.len() == ts.len() && a.iter().zip(ts.iter()).all(|(v, t)| is(v, t))
+            }
             (Each(t), Value::Map(m)) => m.iter().all(|(_, v)| is(v, t)),
             (Map(fields), Value::Map(m)) => m.iter().all(|(k, v)| {
                 fields
@@ -953,6 +1104,21 @@ mod body {
             [anchor, caret] => Some((anchor.as_int()?, caret.as_int()?)),
             _ => None,
         }
+    }
+
+    /// A precise drag's points, of a body read as [`PTS`].
+    pub(super) fn points(v: &Value) -> Option<Vec<Point>> {
+        v.as_array()?
+            .iter()
+            .map(|p| match p.as_array()? {
+                [x, y, ms] => Some(Point {
+                    x: x.as_int()?,
+                    y: y.as_int()?,
+                    ms: ms.as_int()?,
+                }),
+                _ => None,
+            })
+            .collect()
     }
 
     /// An element's cells: absent unless the map has all of c, r, w and h.

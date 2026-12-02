@@ -5,6 +5,8 @@
 //! options are builder methods: [`Cmd::n`] numbers a command and asks for
 //! its reply, [`Cmd::q`] sets its quiet level, and a `q` given wins over the
 //! level `n` implies, in whatever order they are given (SDK.md §3.4.2).
+//! [`Cmd::ack`] puts the count of events a command answers on it, which the
+//! SDK layer does for the program ([`Acks`](crate::Acks)).
 //!
 //! ```
 //! use hotty::{Placement, doc, place, set_text};
@@ -38,8 +40,8 @@ pub enum Quiet {
 }
 
 /// One command, as a builder makes it: formatting it ([`fmt::Display`])
-/// writes its sequences. [`Cmd::n`] and [`Cmd::q`] are its reply options
-/// (SDK.md §3.4.2).
+/// writes its sequences. [`Cmd::n`], [`Cmd::q`] and [`Cmd::ack`] are its
+/// reply options (SDK.md §3.4.2).
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[must_use = "a command does nothing until it is written"]
 pub struct Cmd {
@@ -48,6 +50,7 @@ pub struct Cmd {
     default_q: Quiet,
     n: Option<u64>,
     q: Option<Quiet>,
+    ack: Option<u64>,
     detached: bool,
     scroll: u32,
     at: Option<(u32, u32)>,
@@ -61,6 +64,7 @@ impl Cmd {
             default_q,
             n: None,
             q: None,
+            ack: None,
             detached: false,
             scroll: 0,
             at: None,
@@ -81,9 +85,21 @@ impl Cmd {
         self
     }
 
+    /// How many of its surface's events, or of the terminal's stream's for
+    /// a command that names no surface, the program is done with (`ack`,
+    /// SPEC §9.10): it answers a paced surface's rounds. It goes out last.
+    /// A program seldom gives it: [`Acks::stamp`](crate::Acks::stamp) puts
+    /// it on what the SDK layer sends (SDK.md §4.9). Only in a 0.11
+    /// session: a 0.10 host ignores it.
+    pub fn ack(mut self, n: u64) -> Cmd {
+        self.ack = Some(n);
+        self
+    }
+
     /// The command's control as it goes out: its keys, then `d`, `scroll`,
-    /// `n` and `q` where they apply. `q` goes out only where the wire does
-    /// not imply it: 0 with `n` or for `hit`, 1 otherwise (SPEC §3.5).
+    /// `n`, `q` and `ack` where they apply. `q` goes out only where the
+    /// wire does not imply it: 0 with `n` or for `hit`, 1 otherwise (SPEC
+    /// §3.5).
     pub fn control(&self) -> Control {
         let mut c = self.control.clone();
         if self.detached {
@@ -107,6 +123,9 @@ impl Cmd {
         }
         if q != implied {
             c.set("q", (q as u8).to_string());
+        }
+        if let Some(n) = self.ack {
+            c.set("ack", n.to_string());
         }
         c
     }
@@ -151,6 +170,11 @@ impl Doc {
     /// Sets the quiet level, as [`Cmd::q`].
     pub fn q(self, q: Quiet) -> Doc {
         Doc(self.0.q(q))
+    }
+
+    /// The events the program is done with, as [`Cmd::ack`].
+    pub fn ack(self, n: u64) -> Doc {
+        Doc(self.0.ack(n))
     }
 
     /// Sends a document the program only shows (`d=1`, SPEC §5.5): the
@@ -232,7 +256,7 @@ impl From<Query> for String {
 
 /// Asks whether the terminal is a hotty host that speaks
 /// a version in [`VERSIONS`](crate::VERSIONS), fenced by Primary Device
-/// Attributes (SPEC §4): `a=q:n=<n>:v=0.9,0.10`, then `ESC [ c`. A host replies to the query, numbered
+/// Attributes (SPEC §4): `a=q:n=<n>:v=0.10,0.11`, then `ESC [ c`. A host replies to the query, numbered
 /// `n`, before the DA1 answer every terminal sends: its capabilities, or
 /// `EVERSION` when it speaks no version the query lists. A
 /// [`Detector`](crate::Detector) sends it and reads the answers.
@@ -275,8 +299,8 @@ pub struct Window {
 
 /// Where and how a surface is shown (SPEC §5.2).
 ///
-/// `press`, `fit` and `hover` belong to the surface: `Some(true)` turns
-/// one on, `Some(false)` off, and `None` leaves it as it was. `z` and
+/// `press`, `fit`, `hover` and `pace` belong to the surface: `Some(true)`
+/// turns one on, `Some(false)` off, and `None` leaves it as it was. `z` and
 /// `backdrop` belong to the placement: each placement says them again.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Placement {
@@ -309,8 +333,17 @@ pub struct Placement {
     /// without the feature [`BACKDROP`](crate::feature::BACKDROP) ignores
     /// it and draws the surface over the text, so a program sets it only
     /// where [`Caps::has`](crate::Caps::has) says the host has it. The
-    /// last field, though `b` goes out after `z` (SDK.md §3.4.1).
+    /// last field but `pace`, though `b` goes out after `z` (SDK.md
+    /// §3.4.1).
     pub backdrop: bool,
+    /// The surface's frequent events paced by the program's answers
+    /// (`pace`, SPEC §9.10): while a round of its events is out, the host
+    /// holds the next `drag`, `move`, `wheel`, `gesture`, `hover`, `caret`,
+    /// `view`, `fit` and `input`, merges them, and sends them when the
+    /// program answers. The program answers every round, which the SDK
+    /// layer does for it ([`Acks`](crate::Acks)). Only in a 0.11 session:
+    /// a 0.10 host ignores it. It goes out after `v`.
+    pub pace: Option<bool>,
 }
 
 impl Placement {
@@ -356,7 +389,12 @@ impl Placement {
         if self.backdrop {
             c.push("b", "1");
         }
-        for (k, flag) in [("p", self.press), ("f", self.fit), ("v", self.hover)] {
+        for (k, flag) in [
+            ("p", self.press),
+            ("f", self.fit),
+            ("v", self.hover),
+            ("pace", self.pace),
+        ] {
             if let Some(on) = flag {
                 c.push(k, if on { "1" } else { "0" });
             }
@@ -759,18 +797,85 @@ pub fn sync<C: fmt::Display>(commands: impl IntoIterator<Item = C>) -> String {
     s
 }
 
+/// [`edit`]'s command: a [`Cmd`] with the edit's own option,
+/// [`Edit::pace`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[must_use = "a command does nothing until it is written"]
+pub struct Edit(Cmd);
+
+impl Edit {
+    /// Numbers the command and asks for its reply, as [`Cmd::n`].
+    pub fn n(self, n: u64) -> Edit {
+        Edit(self.0.n(n))
+    }
+
+    /// Sets the quiet level, as [`Cmd::q`].
+    pub fn q(self, q: Quiet) -> Edit {
+        Edit(self.0.q(q))
+    }
+
+    /// The terminal's stream's events the program is done with, as
+    /// [`Cmd::ack`].
+    pub fn ack(self, n: u64) -> Edit {
+        Edit(self.0.ack(n))
+    }
+
+    /// Paces a held key's repeats by the program's answers (`pace=1`, SPEC
+    /// §10.6, §9.10): while the terminal's stream has a round out, the host
+    /// holds the next repeat and counts on, and sends one `command` with
+    /// [`Command::times`](crate::Command::times), the key presses it
+    /// stands for. Without it each repeat comes as it is typed. Like `take`,
+    /// it belongs to the screen. Only in a 0.11 session.
+    pub fn pace(mut self) -> Edit {
+        self.0.control.set("pace", "1");
+        self
+    }
+}
+
+impl fmt::Display for Edit {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl From<Edit> for Cmd {
+    fn from(e: Edit) -> Cmd {
+        e.0
+    }
+}
+
+impl From<Edit> for String {
+    fn from(e: Edit) -> String {
+        e.to_string()
+    }
+}
+
 /// Takes the edit commands named (SPEC §10.6): `select-all`, `copy`,
 /// `cut`, `paste`, `undo`, `redo`. Their keys, the host's edit shortcuts
 /// (the capabilities' `edit`), then reach the program as `command` events
 /// in place of their bytes. Each replaces the last; none takes nothing. It
 /// holds for the screen it is sent on.
-pub fn edit<S: AsRef<str>>(names: impl IntoIterator<Item = S>) -> Cmd {
+pub fn edit<S: AsRef<str>>(names: impl IntoIterator<Item = S>) -> Edit {
     let take: Vec<String> = names.into_iter().map(|s| s.as_ref().to_string()).collect();
-    Cmd::new(
+    Edit(Cmd::new(
         Control::from([("a", "edit"), ("take", take.join(",").as_str())]),
         [],
         Quiet::NoReply,
-    )
+    ))
+}
+
+/// Answers a paced surface's events, or with `""` the terminal's stream's,
+/// and changes nothing (`a=ready`, SPEC §9.10): what a program sends when
+/// it has read events and has nothing else to send there. [`Cmd::ack`] is
+/// the count it answers, which [`Acks`](crate::Acks) keeps and puts on it.
+/// Answered only on request. Only in a 0.11 session: a 0.10 host answers it
+/// `EINVAL`.
+pub fn ready(surface: &str) -> Cmd {
+    let mut c = Control::from([("a", "ready")]);
+    if !surface.is_empty() {
+        c.push("s", surface);
+    }
+    Cmd::new(c, [], Quiet::NoReply)
 }
 
 /// An action of a program's menu, or a group of them (SPEC §10.7).

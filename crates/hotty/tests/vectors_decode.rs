@@ -78,10 +78,18 @@ fn event_json(e: &Event) -> Value {
         "mods": e.mods,
         "link": opt(e.link.as_ref().map(|l| json!({ "href": l.href, "url": opt(l.url.clone()) }))),
         "fit_rows": opt(e.fit_rows),
-        "drag": opt(e.drag.map(|d| json!({
+        "drag": opt(e.drag.as_ref().map(|d| json!({
             "c": d.c, "r": d.r, "x": opt(d.x), "y": opt(d.y), "tx": opt(d.tx), "ty": opt(d.ty),
+            "points": opt((!d.points.is_empty()).then(|| {
+                d.points.iter().map(|p| json!([p.x, p.y, p.ms])).collect::<Vec<_>>()
+            })),
+            "pressure": opt((!d.pressure.is_empty()).then(|| d.pressure.clone())),
         }))),
         "hover": opt(e.hover.map(|h| json!({ "c": opt(h.c), "r": opt(h.r), "out": h.out }))),
+        "move": opt(e.move_.map(|m| json!({
+            "c": opt(m.c), "r": opt(m.r), "x": opt(m.x), "y": opt(m.y), "out": m.out,
+        }))),
+        "step": opt(e.step.map(|s| json!({ "x": opt(s.x), "y": opt(s.y) }))),
         "area": opt(e.area.as_ref().map(area_json)),
         "count": opt(e.count),
         "button": e.button,
@@ -104,6 +112,7 @@ fn event_json(e: &Event) -> Value {
         }))),
         "command": opt(e.command().map(|c| json!({
             "name": c.name, "key": c.key, "text": c.text, "has_text": c.has_text,
+            "times": c.times,
         }))),
     })
 }

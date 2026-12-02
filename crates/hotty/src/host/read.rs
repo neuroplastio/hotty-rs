@@ -352,8 +352,10 @@ pub fn touch_of(m: &Message) -> Result<Vec<TouchArea>, Error> {
 /// Reads a placement (SPEC §5.2): `rows` 0 for `r=auto` or none, and the
 /// window as the command gives it, its defaults filled in: `w` reaches the
 /// surface's right edge, and `h` its bottom, which with `rows` 0 is the
-/// host's to find (`h` 0). A placement that leaves `press`, `fit` or `hover`
-/// out, or gives one a value other than `0` or `1`, has it `None`. It is a
+/// host's to find (`h` 0). A placement that leaves `press`, `fit`, `hover`
+/// or `pace` out, or gives one a value other than `0` or `1`, has it
+/// `None`; a host leaves `pace` as it was in a 0.10 session, where it is a
+/// key the session does not know (SPEC §9.10). It is a
 /// `backdrop` with `b=1` only: without `b`, or with any other value, it is
 /// above the cells. A host without the feature `backdrop` ignores it, and a
 /// relay that places the surface again with [`place`](crate::place) passes
@@ -415,7 +417,77 @@ pub fn placement_of(m: &Message) -> Result<Placement, Error> {
         hover: flag("v"),
         keep_cursor: m.get("C") == Some("1"),
         backdrop: m.get("b") == Some("1"),
+        pace: flag("pace"),
     })
+}
+
+/// What a command answers of a paced surface's events, or of the terminal's
+/// stream's (SPEC §9.10): its `ack`, a count of the events the host sent
+/// there.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Answer {
+    /// The surface the command names (`s`); `None` for the terminal's
+    /// stream, a command with none, as `a=ready:ack=<n>`.
+    pub surface: Option<String>,
+    /// How many of the surface's events, or the stream's, the program is
+    /// done with: every round whose events are all within it is answered.
+    /// One no greater than the last the host heard answers nothing, and
+    /// one past what it sent is taken as all of them.
+    pub ack: u64,
+}
+
+/// Reads the `ack` any command carries (SPEC §9.10): `None` for a command
+/// without one, which answers nothing. One that is not a whole number from
+/// 0 to 2^53 − 1 in decimal is `EINVAL`, and the command is not applied. A
+/// command answers whether it succeeds or fails otherwise, and at its last
+/// chunk; `a=ready` answers and does nothing else, and is replied to as any
+/// command (SPEC §3.6). An `ack` to a surface that is not paced, or an
+/// `a=ready` to one, does nothing and is no error. In a 0.10 session `ack`
+/// is a key the host does not know, and `a=ready` is `EINVAL`: the host
+/// checks the session's version before it asks.
+pub fn answer_of(m: &Message) -> Result<Option<Answer>, Error> {
+    let Some(v) = m.get("ack") else {
+        return Ok(None);
+    };
+    let ack = crate::acks::parse_ack(v).ok_or_else(|| {
+        invalid(
+            m,
+            "ack is a whole number from 0 to 2^53 - 1, in decimal",
+            None,
+        )
+    })?;
+    Ok(Some(Answer {
+        surface: m.get("s").filter(|s| !s.is_empty()).map(str::to_string),
+        ack,
+    }))
+}
+
+/// The edit commands a program takes, and whether a held key's repeats
+/// are paced (SPEC §10.6): what an `a=edit` says, for the screen it is sent
+/// on.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct EditTake {
+    /// The names in `take`, in the order given, none for an empty one;
+    /// names the host does not know are left to it to drop.
+    pub names: Vec<String>,
+    /// `pace=1`: the stream's repeats paced by the program's answers, and
+    /// merged into one `command` with `times` (SPEC §9.10). `pace=0`, none,
+    /// or any other value sends each repeat as it comes.
+    pub pace: bool,
+}
+
+/// Reads an `a=edit` (SPEC §10.6): its `take` and its `pace`.
+pub fn edit_of(m: &Message) -> EditTake {
+    EditTake {
+        names: m
+            .get("take")
+            .unwrap_or_default()
+            .split(',')
+            .filter(|n| !n.is_empty())
+            .map(str::to_string)
+            .collect(),
+        pace: m.get("pace") == Some("1"),
+    }
 }
 
 /// Reads `a=field`'s change (SPEC §6.4), with the checks that need no

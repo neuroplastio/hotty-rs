@@ -8,7 +8,7 @@
 
 use crate::control::Control;
 use crate::encode::encode_plain;
-use crate::messages::{Area, Caps, Error, Event, HitCell, Message};
+use crate::messages::{Area, Caps, Error, Event, HitCell, Message, Point};
 use crate::msgpack::Writer;
 use crate::{VERSIONS, code, kind};
 
@@ -224,6 +224,25 @@ fn area(w: &mut Writer, a: &Area) {
     }
 }
 
+// A precise drag's points, each [x, y, ms] (SPEC §9.1).
+fn points(w: &mut Writer, pts: &[Point]) {
+    w.array(pts.len());
+    for p in pts {
+        w.array(3);
+        int(w, p.x);
+        int(w, p.y);
+        int(w, p.ms);
+    }
+}
+
+// Floats, each written as one even when it is whole (SPEC §3.3).
+fn floats(w: &mut Writer, v: &[f64]) {
+    w.array(v.len());
+    for f in v {
+        w.float(*f);
+    }
+}
+
 fn sel(w: &mut Writer, (anchor, caret): (i64, i64)) {
     w.array(2);
     int(w, anchor);
@@ -261,6 +280,8 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
     let pointer_field = || pointer.and_then(|p| some("pointer", move |w| w.str(p)));
     let float_field = |k: &'static str, v: f64| some(k, move |w| w.float(v));
     let finger = e.finger.map(i64::from);
+    let step_x = e.step.and_then(|s| s.x);
+    let step_y = e.step.and_then(|s| s.y);
     match e.kind.as_str() {
         kind::CLICK | kind::AUX_CLICK => {
             let strings = [
@@ -269,8 +290,18 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                 ("value", e.value.as_deref()),
                 ("pointer", pointer.filter(|_| e.kind == kind::CLICK)),
             ];
-            let count = [("count", e.count.filter(|&n| n > 1).map(i64::from))];
-            let aux = [("button", button), ("c", e.c), ("r", e.r)];
+            let count = [
+                ("count", e.count.filter(|&n| n > 1).map(i64::from)),
+                ("x", step_x),
+                ("y", step_y),
+            ];
+            let aux = [
+                ("button", button),
+                ("c", e.c),
+                ("r", e.r),
+                ("x", step_x),
+                ("y", step_y),
+            ];
             let numbers = if e.kind == kind::CLICK {
                 &count[..]
             } else {
@@ -312,6 +343,8 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                 int_field("c", e.c),
                 int_field("r", e.r),
                 pointer_field(),
+                int_field("x", step_x),
+                int_field("y", step_y),
             ];
             if f.iter().all(Option::is_none) {
                 return None;
@@ -358,7 +391,8 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
             fields(&mut w, vec![int_field("r", Some(i64::from(r)))]);
         }
         kind::DRAG_START | kind::DRAG | kind::DRAG_END => {
-            let d = e.drag?;
+            let d = e.drag.as_ref()?;
+            let precise = e.kind != kind::DRAG_START;
             fields(
                 &mut w,
                 vec![
@@ -377,6 +411,12 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                     pointer_field().filter(|_| e.kind == kind::DRAG_START),
                     (e.cut && e.kind == kind::DRAG_END)
                         .then(|| some("cut", |w| w.bool(true)))
+                        .flatten(),
+                    (precise && !d.points.is_empty())
+                        .then(|| some("pts", move |w| points(w, &d.points)))
+                        .flatten(),
+                    (precise && !d.pressure.is_empty())
+                        .then(|| some("pressure", move |w| floats(w, &d.pressure)))
                         .flatten(),
                 ],
             );
@@ -428,6 +468,24 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                 fields(&mut w, vec![int_field("c", h.c), int_field("r", h.r)]);
             }
         }
+        kind::MOVE => {
+            let m = e.move_?;
+            if m.out {
+                fields(&mut w, vec![some("out", |w| w.bool(true))]);
+            } else {
+                fields(
+                    &mut w,
+                    vec![
+                        int_field("c", Some(m.c?)),
+                        int_field("r", Some(m.r?)),
+                        int_field("mods", mods),
+                        pointer_field(),
+                        int_field("x", m.x),
+                        int_field("y", m.y),
+                    ],
+                );
+            }
+        }
         kind::VIEW => {
             let v = e.view.as_ref()?;
             w.map(2);
@@ -452,6 +510,7 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                     c.has_text
                         .then(|| some("text", |w| w.str(&c.text)))
                         .flatten(),
+                    int_field("times", (c.times > 1).then_some(i64::from(c.times))),
                 ],
             );
         }
@@ -466,11 +525,14 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
 /// `e` and `t` (left out when empty), and its detail. The detail is the
 /// event's payload when it has one, as it came, so a relay passes on what
 /// it does not read; otherwise what the event carries for its kind, each
-/// field as its type, and only on the kinds that carry it: what 0.10 added
-/// (`pointer`, `finger`, `cut`, `gesture`, `wheel`) is written where it is
-/// set, so a host leaves it unset in a 0.9 session (HOST.md §5). A
-/// `command`, a `caps` or a `pointer` event is the terminal's, and names
-/// neither a surface nor an element (SPEC §9).
+/// field as its type, and only on the kinds that carry it: what 0.11 added
+/// (a `move`, a click's [`step`](Event::step), a drag's
+/// [`points`](crate::Drag::points) and [`pressure`](crate::Drag::pressure),
+/// a command's [`times`](crate::Command::times) above 1) is written where
+/// it is set, so a host leaves it unset in a 0.10 session (HOST.md §5).
+/// Pressure is written as floats, whole ones too (SPEC §3.3). A `command`,
+/// a `caps` or a `pointer` event is the terminal's, and names neither a
+/// surface nor an element (SPEC §9).
 pub fn encode_event(e: &Event) -> String {
     let mut c = Control::from([("a", "ev")]);
     let terminal = matches!(e.kind.as_str(), kind::COMMAND | kind::CAPS | kind::POINTER);

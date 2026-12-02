@@ -35,6 +35,7 @@ fn placement(p: &Value) -> Placement {
         hover: flag(&p["hover"]),
         keep_cursor: p["keep_cursor"].as_bool().unwrap_or(false),
         backdrop: p["backdrop"].as_bool().unwrap_or(false),
+        pace: flag(&p["pace"]),
     }
 }
 
@@ -76,10 +77,13 @@ fn quiet(v: &Value) -> Option<Quiet> {
 }
 
 // A Cmd with the reply options, n before q or q before n: a q given wins
-// whatever the order (SDK.md §3.4.2).
+// whatever the order (SDK.md §3.4.2). ack goes out last whenever it is given.
 fn reply_options(mut c: Cmd, o: &Value, q_first: bool) -> Cmd {
     let n = o["n"].as_u64();
     let q = quiet(&o["q"]);
+    if let Some(ack) = o["ack"].as_u64() {
+        c = c.ack(ack);
+    }
     if q_first && let Some(q) = q {
         c = c.q(q);
     }
@@ -170,7 +174,16 @@ fn build(name: &str, a: &Value, o: &Value, q_first: bool) -> String {
         "detach" => cmd(detach(s(a, "surface"))),
         "focus" => cmd(focus(s(a, "surface"), s(a, "target"))),
         "blur" => cmd(blur(s(a, "surface"))),
-        "edit" => cmd(edit(strs(&a["names"]))),
+        "edit" => {
+            let e = edit(strs(&a["names"]));
+            cmd(if o["pace"].as_bool() == Some(true) {
+                e.pace()
+            } else {
+                e
+            }
+            .into())
+        }
+        "ready" => cmd(ready(s(a, "surface"))),
         "menu" => {
             let tree = a["menu"].as_object().map(|_| MenuTree {
                 label: s(&a["menu"], "label").to_string(),

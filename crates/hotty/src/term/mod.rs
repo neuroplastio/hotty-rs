@@ -546,15 +546,29 @@ impl Terminal {
     }
 
     /// Writes commands to the terminal in one write, so that nothing the
-    /// program prints lands between them.
+    /// program prints lands between them. Each carries the count of events
+    /// it answers (SDK.md §4.9), so a delta answers a paced surface's
+    /// events too.
     pub fn send(&self, commands: impl fmt::Display) -> io::Result<()> {
         let mut st = self.shared.lock();
         st.link.send(commands);
         self.shared.flush(st, b"")
     }
 
+    /// Answers each paced surface, and the terminal's stream where it is
+    /// paced, whose events the program read since the last command that went
+    /// there (SPEC §9.10, SDK.md §4.1): a program that places with
+    /// [`Placement::pace`] and sends nothing after what it read calls it,
+    /// or the host holds the surface's events. It writes nothing when none
+    /// is due, and in a 0.10 session.
+    pub fn ready(&self) -> io::Result<()> {
+        let mut st = self.shared.lock();
+        st.link.ready();
+        self.shared.flush(st, b"")
+    }
+
     /// Writes bytes that are not hotty's to the terminal, in order with its
-    /// commands.
+    /// commands, as they are: commands among them carry no count.
     pub fn write(&self, bytes: &[u8]) -> io::Result<()> {
         let st = self.shared.lock();
         self.shared.flush(st, bytes)

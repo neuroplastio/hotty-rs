@@ -305,7 +305,9 @@ impl Session {
     }
 
     /// Whether an event is ready, waiting `timeout` at most for one: as
-    /// crossterm's `event::poll`.
+    /// crossterm's `event::poll`. With none queued, the program has handled
+    /// what it read, so the paced surfaces it read events of, and that got
+    /// nothing since, are answered ([`hotty::ready`], SPEC §9.10).
     pub fn poll(&self, timeout: Duration) -> io::Result<bool> {
         let term = &self.inner.term;
         let until = term.now() + timeout.as_millis() as u64;
@@ -315,6 +317,9 @@ impl Session {
             if !st.events.is_empty() {
                 return Ok(true);
             }
+            // The program has handled what it read: answer the paced
+            // surfaces that got nothing since (SDK.md §4.3).
+            term.ready()?;
             let now = term.now();
             if now >= until {
                 return Ok(false);

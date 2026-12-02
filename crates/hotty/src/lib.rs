@@ -23,6 +23,8 @@
 //! - [`parse_key`], [`decode_keys`] and [`Keymap`] say what a text field
 //!   does with a key (SPEC §10.2, §10.4); [`TERMINAL_KEYS`] is the SDK's
 //!   keymap, and a [`Field`] edits a value as a host does.
+//! - [`Acks`] keeps the counts a program answers its paced surfaces with
+//!   (SPEC §9.10, SDK.md §4.9): what it has read, stamped on what it sends.
 //!
 //! # The SDK layer
 //!
@@ -52,9 +54,11 @@
 //! - the builders' result is a [`Cmd`], since [`Command`] is a `command`
 //!   event's detail;
 //! - [`Link`] is a clicked link, as in hotty-go, and the SDK layer's link
-//!   is [`link::Link`].
+//!   is [`link::Link`];
+//! - an event's `Move` is [`Event::move_`].
 #![cfg_attr(docsrs, feature(doc_cfg))]
 
+mod acks;
 mod base64;
 mod commands;
 mod control;
@@ -73,6 +77,7 @@ pub mod session;
 #[cfg(all(unix, feature = "term"))]
 pub mod term;
 
+pub use acks::{Acks, ack_of, with_ack};
 pub use commands::*;
 pub use control::Control;
 pub use decoder::{Decoder, Fed};
@@ -99,13 +104,13 @@ pub const MAX_SIZE: u32 = 1000;
 /// The longest surface name (SPEC §5).
 pub const MAX_NAME: usize = 64;
 /// The protocol version this SDK is of: the highest it speaks (SPEC §4).
-pub const VERSION: &str = "0.10";
-/// The versions this SDK speaks, lowest first: `0.9` and `0.10`
-/// (SPEC §15, SDK.md §3.8). Its query lists them lowest first, comma-separated (`0.9,0.10`), and it
-/// takes a host that answers in any of them; the capabilities' `v` says
-/// which one it met. Versions compare as numbers, the minor too: 0.10 is
-/// after 0.9 (SPEC §4).
-pub const VERSIONS: &[&str] = &["0.9", "0.10"];
+pub const VERSION: &str = "0.11";
+/// The versions this SDK speaks, lowest first: `0.10` and `0.11`
+/// (SPEC §15, SDK.md §3.8). Its query lists them lowest first,
+/// comma-separated (`0.10,0.11`), and it takes a host that answers in any
+/// of them; the capabilities' `v` says which one it met. Versions compare
+/// as numbers, the minor too: 0.10 is after 0.9 (SPEC §4).
+pub const VERSIONS: &[&str] = &["0.10", "0.11"];
 /// The most bytes a [`Decoder`] decodes one message to unless its `max`
 /// says otherwise (SDK.md §3.6): 16 MiB.
 pub const DEFAULT_MAX: usize = 16 << 20;
@@ -174,6 +179,10 @@ pub mod kind {
     pub const FIT: &str = "fit";
     /// The element under the pointer changed, or the pointer left (SPEC §9.4).
     pub const HOVER: &str = "hover";
+    /// The pointer moved over an element with `data-on~=move` with no
+    /// button held, or the modifier keys held there changed, or it left
+    /// the element (SPEC §9.4).
+    pub const MOVE: &str = "move";
     /// Which elements with `data-on~=view` are in view changed (SPEC §9.5).
     pub const VIEW: &str = "view";
     /// A button pressed on a draggable element (SPEC §9.1).
@@ -203,7 +212,7 @@ pub mod kind {
     /// belongs to no surface.
     pub const POINTER: &str = "pointer";
     /// Every kind this SDK knows, in SPEC §9's order.
-    pub const ALL: [&str; 23] = [
+    pub const ALL: [&str; 24] = [
         CLICK,
         CHANGE,
         INPUT,
@@ -216,6 +225,7 @@ pub mod kind {
         BLUR,
         FIT,
         HOVER,
+        MOVE,
         VIEW,
         DRAG_START,
         DRAG,

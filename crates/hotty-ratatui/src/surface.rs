@@ -87,6 +87,7 @@ pub struct Surface<'a> {
     press: bool,
     fit: bool,
     hover: bool,
+    pace: bool,
     scroll: u32,
 }
 
@@ -105,6 +106,7 @@ impl<'a> Surface<'a> {
             press: false,
             fit: false,
             hover: false,
+            pace: false,
             scroll: 0,
         }
     }
@@ -153,6 +155,16 @@ impl<'a> Surface<'a> {
     /// (SPEC §9.4).
     pub fn hover(mut self, on: bool) -> Surface<'a> {
         self.hover = on;
+        self
+    }
+
+    /// Its frequent events (drags, moves, wheels, gestures, inputs) paced
+    /// by the program's answers (SPEC §9.10): the host merges what comes
+    /// while the program is busy, so a slow frame or a far link never
+    /// queues them. The session answers for the program, with each frame
+    /// and each read.
+    pub fn pace(mut self, on: bool) -> Surface<'a> {
+        self.pace = on;
         self
     }
 
@@ -209,6 +221,7 @@ impl<'a> StatefulWidget for Surface<'a> {
             press: self.press,
             fit: self.fit,
             hover: self.hover,
+            pace: self.pace,
             scroll: self.scroll,
             doc: self.doc,
         });

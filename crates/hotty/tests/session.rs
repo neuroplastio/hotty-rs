@@ -4,11 +4,12 @@ use hotty::link::Link;
 use hotty::session::{Mode, Rect, Session, SessionMessage, Want};
 use hotty::{Control, encode_plain};
 
-const CAPS_09: &[u8] = &[0x81, 0xa1, b'v', 0xa3, b'0', b'.', b'9'];
-// {"v": "0.9", "limits": {"surfaces": 2}}
+const CAPS_010: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'0'];
+const CAPS_011: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'1'];
+// {"v": "0.10", "limits": {"surfaces": 2}}
 const CAPS_LIMIT_2: &[u8] = &[
-    0x82, 0xa1, b'v', 0xa3, b'0', b'.', b'9', 0xa6, b'l', b'i', b'm', b'i', b't', b's', 0x81, 0xa8,
-    b's', b'u', b'r', b'f', b'a', b'c', b'e', b's', 0x02,
+    0x82, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'0', 0xa6, b'l', b'i', b'm', b'i', b't', b's', 0x81,
+    0xa8, b's', b'u', b'r', b'f', b'a', b'c', b'e', b's', 0x02,
 ];
 
 fn reply(pairs: &[(&str, &str)], body: &[u8]) -> Vec<u8> {
@@ -35,7 +36,7 @@ fn native_with(caps: &[u8]) -> (Session, Link) {
 }
 
 fn native() -> (Session, Link) {
-    native_with(CAPS_09)
+    native_with(CAPS_010)
 }
 
 fn want(name: &str, x: i32, y: i32) -> Want<'static> {
@@ -431,6 +432,60 @@ fn events_and_acks_reach_the_program_and_keys_pass() {
     };
     assert_eq!((ev.kind.as_str(), ev.target.as_str()), ("click", "ok"));
     assert!(matches!(s.poll(&mut link, 12), Some(SessionMessage::Ack(r)) if r.n == Some(7)));
+}
+
+// The controls of the commands in what a flush returned.
+fn controls(out: &str) -> Vec<String> {
+    out.split("\x1b]7279;")
+        .skip(1)
+        .map(|s| s.split([';', '\x1b']).next().unwrap().to_string())
+        .collect()
+}
+
+#[test]
+fn a_flush_answers_what_the_program_read_in_0_11() {
+    let (mut s, mut link) = native_with(CAPS_011);
+    let mut w = want("a", 0, 0);
+    w.pace = true;
+    s.layout([w]);
+    let out = s.flush(&mut link, 10);
+    assert_eq!(
+        controls(&out),
+        ["a=doc:s=a:ack=0", "a=place:s=a:c=10:r=3:pace=1:C=1:ack=0"]
+    );
+    link.bytes(
+        &reply(&[("a", "ev"), ("s", "a"), ("e", "drag"), ("t", "k")], b""),
+        11,
+    );
+    assert!(matches!(
+        s.poll(&mut link, 11),
+        Some(SessionMessage::Event(_))
+    ));
+    assert_eq!(controls(&s.flush(&mut link, 12)), ["a=ready:s=a:q=2:ack=1"]);
+    assert_eq!(s.flush(&mut link, 13), "", "answered");
+    // A placement that went with the read answers it: no ready.
+    link.bytes(
+        &reply(&[("a", "ev"), ("s", "a"), ("e", "drag"), ("t", "k")], b""),
+        14,
+    );
+    s.poll(&mut link, 14);
+    let mut w = want("a", 2, 0);
+    w.pace = true;
+    s.layout([w]);
+    assert_eq!(
+        controls(&s.flush(&mut link, 15)),
+        ["a=place:s=a:c=10:r=3:C=1:ack=2"]
+    );
+}
+
+#[test]
+fn a_flush_stamps_nothing_in_0_10() {
+    let (mut s, mut link) = native();
+    let mut w = want("a", 0, 0);
+    w.pace = true;
+    s.layout([w]);
+    let out = s.flush(&mut link, 10);
+    assert!(!out.contains("ack="), "{out:?}");
 }
 
 #[test]

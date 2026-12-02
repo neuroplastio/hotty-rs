@@ -14,8 +14,8 @@ use ratatui::crossterm::event::{Event as Input, KeyCode};
 use ratatui::layout::Rect;
 use ratatui::widgets::Paragraph;
 
-const CAPS_09: &[u8] = &[0x81, 0xa1, b'v', 0xa3, b'0', b'.', b'9'];
 const CAPS_010: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'0'];
+const CAPS_011: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'1'];
 
 struct Host {
     commands: Arc<Mutex<Vec<Control>>>,
@@ -25,7 +25,7 @@ struct Host {
 
 impl Host {
     fn start(native: bool) -> (Host, Session) {
-        Self::start_with_caps(native.then_some(CAPS_09))
+        Self::start_with_caps(native.then_some(CAPS_010))
     }
 
     fn start_with_caps(caps: Option<&'static [u8]>) -> (Host, Session) {
@@ -193,10 +193,10 @@ fn menu_events_reach_the_program_in_both_versions() {
         h: 1,
     };
     for (caps, event_kind, button, c, r) in [
-        (CAPS_09, kind::CONTEXT_MENU, None, None, None),
-        (CAPS_010, kind::CONTEXT_MENU, None, Some(4), Some(3)),
+        (CAPS_010, kind::CONTEXT_MENU, None, None, None),
+        (CAPS_011, kind::CONTEXT_MENU, None, Some(4), Some(3)),
         (
-            CAPS_010,
+            CAPS_011,
             kind::AUX_CLICK,
             Some(BUTTON_SECONDARY),
             Some(4),
@@ -228,8 +228,8 @@ fn menu_events_reach_the_program_in_both_versions() {
 }
 
 #[test]
-fn a_wheel_and_the_kind_of_pointer_reach_the_program_in_0_10() {
-    let (host, session) = Host::start_with_caps(Some(CAPS_010));
+fn a_wheel_and_the_kind_of_pointer_reach_the_program_in_0_11() {
+    let (host, session) = Host::start_with_caps(Some(CAPS_011));
     assert_eq!(session.read().unwrap(), Event::Ready(Mode::Native));
     assert_eq!(session.pointer(), hotty::POINTER_MOUSE);
     let pointer = hotty::host::encode_event(&hotty::Event {
@@ -262,6 +262,39 @@ fn a_wheel_and_the_kind_of_pointer_reach_the_program_in_0_10() {
         panic!("expected the wheel");
     };
     assert_eq!((event.target.as_str(), event.wheel), ("cv", Some(wheel)));
+}
+
+#[test]
+fn a_paced_surface_is_answered_once_its_events_are_read() {
+    let (host, session) = Host::start_with_caps(Some(CAPS_011));
+    assert_eq!(session.read().unwrap(), Event::Ready(Mode::Native));
+    let mut terminal = Terminal::new(Backend::new(&session)).unwrap();
+    let card = session.surface("card");
+    session
+        .draw(&mut terminal, |frame, surfaces| {
+            frame.render_stateful_widget(
+                Surface::new(&card, || "<p>hi</p>".to_string()).pace(true),
+                Rect::new(0, 0, 20, 4),
+                surfaces,
+            );
+        })
+        .unwrap();
+    host.wait_for(2);
+    let place = host.commands.lock().unwrap()[2].clone();
+    assert_eq!(
+        (place.get("pace"), place.get("ack")),
+        (Some("1"), Some("0"))
+    );
+    let ev = encode_plain(
+        &Control::from([("a", "ev"), ("s", card.as_str()), ("e", "drag"), ("t", "k")]),
+        b"",
+    );
+    host.send(ev.as_bytes());
+    assert!(matches!(session.read().unwrap(), Event::Hotty(_)));
+    assert!(!session.poll(Duration::from_millis(10)).unwrap());
+    host.wait_for(3);
+    let ready = host.commands.lock().unwrap()[3].clone();
+    assert_eq!(ready.to_string(), format!("a=ready:s={card}:q=2:ack=1"));
 }
 
 #[test]

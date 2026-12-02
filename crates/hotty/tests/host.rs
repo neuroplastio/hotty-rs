@@ -428,6 +428,7 @@ fn a_placement_reads_back() {
             hover: None,
             keep_cursor: true,
             backdrop: true,
+            pace: Some(true),
         },
     ] {
         // So a relay that places it again passes it on as it came.
@@ -508,7 +509,7 @@ fn the_quiet_level_is_the_wires() {
     assert_eq!(q(&[("a", "doc"), ("n", "3"), ("q", "2")]), Quiet::NoReply);
     assert_eq!(q(&[("a", "doc"), ("q", "7")]), Quiet::ReplyOnError);
     assert!(speaks(&command(query(1))));
-    assert!(speaks(&msg(&[("a", "q"), ("v", "0.5,0.9")], b"")));
+    assert!(speaks(&msg(&[("a", "q"), ("v", "0.5,0.10")], b"")));
     assert!(!speaks(&msg(&[("a", "q"), ("v", "0.5")], b"")));
 }
 
@@ -586,12 +587,12 @@ fn the_capabilities_read_back() {
     assert_eq!(r.caps, Some(want), "an int is held within 2^53 - 1");
     assert_eq!(r.n, Some(1));
 
-    assert_eq!(r.caps.as_ref().and_then(|c| c.v.as_deref()), Some("0.10"));
+    assert_eq!(r.caps.as_ref().and_then(|c| c.v.as_deref()), Some("0.11"));
     let old = msg(&[("a", "q"), ("n", "1"), ("v", "0.3")], b"");
     let r = reply_of(reply_query(&old, &caps));
     assert_eq!(
         (r.ok, r.code.as_deref(), r.detail.as_deref()),
-        (false, Some("EVERSION"), Some("0.9,0.10"))
+        (false, Some("EVERSION"), Some("0.10,0.11"))
     );
     assert_eq!(
         hotty::host::caps_body(&Caps::default()),
@@ -704,6 +705,7 @@ fn events_read_back() {
                 y: None,
                 tx: Some(4),
                 ty: None,
+                ..Drag::default()
             }),
             mods: MOD_ALT,
             ..ev("drag", Some("s"), "knob")
@@ -737,6 +739,7 @@ fn events_read_back() {
                 key: "ctrl+v".into(),
                 text: "hi".into(),
                 has_text: true,
+                times: 1,
             }),
             ..ev("command", None, "")
         },
@@ -794,12 +797,12 @@ fn what_0_10_adds_reads_back() {
             pointer: POINTER_TOUCH.into(),
             finger: Some(1),
             button: Some(BUTTON_PRIMARY),
-            drag,
+            drag: drag.clone(),
             ..ev(kind::DRAG_START, Some("s"), "fa")
         },
         Event {
             finger: Some(0),
-            drag,
+            drag: drag.clone(),
             ..ev(kind::DRAG, Some("s"), "fb")
         },
         Event {
@@ -882,13 +885,13 @@ fn what_0_10_adds_reads_back() {
 
 #[test]
 fn what_0_10_adds_is_written_only_where_set_and_on_its_kinds() {
-    // Unset, as in a 0.9 session: a press on nothing with an id has no
-    // detail, and a drag's events no finger, pointer or cut.
+    // Unset: a press on nothing with an id has no detail, and a drag's
+    // events no finger, pointer or cut.
     let press = event_of(encode_event(&ev(kind::PRESS, Some("s"), "")));
     assert!(press.message.payload.is_empty());
     let drag = Some(Drag::default());
     let end = event_of(encode_event(&Event {
-        drag,
+        drag: drag.clone(),
         ..ev(kind::DRAG_END, Some("s"), "")
     }));
     assert_eq!(
@@ -941,6 +944,215 @@ fn what_0_10_adds_is_written_only_where_set_and_on_its_kinds() {
         ..ev(kind::WHEEL, Some("s"), "cv")
     }));
     assert_eq!(w.wheel.map(|w| w.dy), Some(2.0));
+}
+
+#[test]
+fn what_0_11_adds_reads_back() {
+    let step = |x, y| Some(Step { x, y });
+    let events = vec![
+        Event {
+            pointer: POINTER_TOUCH.into(),
+            count: Some(1),
+            step: step(Some(5), Some(1)),
+            ..ev(kind::CLICK, Some("s"), "cv")
+        },
+        Event {
+            pointer: POINTER_TOUCH.into(),
+            step: step(Some(3), None),
+            ..ev(kind::PRESS, Some("s"), "cv")
+        },
+        Event {
+            button: Some(BUTTON_MIDDLE),
+            c: Some(8),
+            r: Some(0),
+            step: step(None, Some(2)),
+            ..ev(kind::AUX_CLICK, Some("s"), "cv")
+        },
+        Event {
+            pointer: POINTER_MOUSE.into(),
+            c: Some(6),
+            r: Some(0),
+            step: step(Some(0), Some(0)),
+            ..ev(kind::CONTEXT_MENU, Some("s"), "cv")
+        },
+        Event {
+            pointer: POINTER_PEN.into(),
+            mods: MOD_CTRL,
+            move_: Some(Move {
+                c: Some(3),
+                r: Some(1),
+                x: Some(30),
+                y: None,
+                out: false,
+            }),
+            ..ev(kind::MOVE, Some("s"), "cv")
+        },
+        Event {
+            move_: Some(Move {
+                out: true,
+                ..Move::default()
+            }),
+            ..ev(kind::MOVE, Some("s"), "cv")
+        },
+        Event {
+            drag: Some(Drag {
+                c: 9,
+                r: 0,
+                x: Some(300),
+                y: Some(4000),
+                points: vec![
+                    Point {
+                        x: 200,
+                        y: 3999,
+                        ms: 255,
+                    },
+                    Point {
+                        x: 300,
+                        y: 4000,
+                        ms: 70000,
+                    },
+                ],
+                pressure: vec![1.0, 0.5],
+                ..Drag::default()
+            }),
+            ..ev(kind::DRAG, Some("s"), "br")
+        },
+        Event {
+            cut: true,
+            drag: Some(Drag {
+                c: 3,
+                r: 0,
+                x: Some(2),
+                points: vec![Point { x: 2, y: 0, ms: 33 }],
+                ..Drag::default()
+            }),
+            ..ev(kind::DRAG_END, Some("s"), "br")
+        },
+        Event {
+            command: Some(Command {
+                name: "undo".into(),
+                key: "ctrl+z".into(),
+                times: 3,
+                ..Command::default()
+            }),
+            ..ev(kind::COMMAND, None, "")
+        },
+    ];
+    for want in events {
+        let s = encode_event(&want);
+        let mut got = event_of(s.clone());
+        got.message = Message::default();
+        assert_eq!(got, want, "{s:?}");
+    }
+}
+
+#[test]
+fn what_0_11_adds_is_written_only_where_set_and_typed() {
+    // A whole pressure goes as a float, which a reader takes (SPEC §3.3).
+    let d = event_of(encode_event(&Event {
+        drag: Some(Drag {
+            points: vec![Point::default()],
+            pressure: vec![1.0],
+            ..Drag::default()
+        }),
+        ..ev(kind::DRAG, Some("s"), "br")
+    }));
+    assert_eq!(d.drag.map(|d| d.pressure), Some(vec![1.0]));
+    assert!(d.message.payload.windows(1).any(|w| w == [0xcb]));
+    // A dragstart carries no points: they start after it.
+    let start = event_of(encode_event(&Event {
+        drag: Some(Drag {
+            points: vec![Point::default()],
+            ..Drag::default()
+        }),
+        ..ev(kind::DRAG_START, Some("s"), "br")
+    }));
+    assert!(!start.message.payload.windows(3).any(|w| w == b"pts"));
+    // Unset, as in a 0.10 session: no steps, no points, no times.
+    let click = event_of(encode_event(&ev(kind::CLICK, Some("s"), "b")));
+    assert_eq!(click.step, None);
+    let once = event_of(encode_event(&Event {
+        command: Some(Command {
+            name: "undo".into(),
+            ..Command::default()
+        }),
+        ..ev(kind::COMMAND, None, "")
+    }));
+    assert_eq!(once.command().map(|c| c.times), Some(1));
+    assert!(!once.message.payload.windows(5).any(|w| w == b"times"));
+    // A move with no cell and not out has no detail.
+    let m = event_of(encode_event(&Event {
+        move_: Some(Move::default()),
+        ..ev(kind::MOVE, Some("s"), "cv")
+    }));
+    assert_eq!(m.move_, None);
+}
+
+#[test]
+fn pace_ack_and_ready_read_as_a_host_reads_them() {
+    use hotty::host::{Answer, EditTake, answer_of, edit_of};
+    let p = placement_of(&command(place(
+        "card",
+        &Placement {
+            pace: Some(false),
+            ..Placement::new(40, 2)
+        },
+    )))
+    .unwrap();
+    assert_eq!(p.pace, Some(false));
+    assert_eq!(
+        placement_of(&command(place("card", &Placement::new(40, 2))))
+            .unwrap()
+            .pace,
+        None
+    );
+
+    assert_eq!(
+        edit_of(&command(edit(["copy", "undo"]).pace())),
+        EditTake {
+            names: vec!["copy".into(), "undo".into()],
+            pace: true,
+        }
+    );
+    assert_eq!(edit_of(&command(edit([""; 0]))), EditTake::default());
+
+    assert_eq!(
+        answer_of(&command(ready("x").ack(4))).unwrap(),
+        Some(Answer {
+            surface: Some("x".into()),
+            ack: 4,
+        })
+    );
+    assert_eq!(
+        answer_of(&command(ready("").ack(0))).unwrap(),
+        Some(Answer {
+            surface: None,
+            ack: 0,
+        })
+    );
+    assert_eq!(answer_of(&command(set_text("x", "t", "1"))).unwrap(), None);
+    for bad in ["", "-1", "1.0", "x", "9007199254740992"] {
+        let m = msg(&[("a", "ready"), ("s", "x"), ("ack", bad)], b"");
+        let e = answer_of(&m).unwrap_err();
+        assert_eq!(
+            (e.code.as_str(), e.re.as_str()),
+            ("EINVAL", "ready"),
+            "{bad}"
+        );
+    }
+    assert_eq!(
+        ack_of(&msg(&[("a", "ready"), ("ack", "9007199254740991")], b"")),
+        Some((1 << 53) - 1)
+    );
+}
+
+#[test]
+fn a_relay_sets_its_own_ack() {
+    let m = command(set_text("inner", "t", "1").n(3).ack(9));
+    let c = with_ack(&m.control, 2);
+    assert_eq!(c.to_string(), "a=delta:s=inner:n=3:ack=2");
+    let again = command(encode(&c, &m.payload));
+    assert_eq!(ack_of(&again), Some(2));
 }
 
 #[test]
@@ -1341,10 +1553,10 @@ fn the_chunks_after_one_too_large_to_hold_are_dropped_too() {
 
 #[test]
 fn the_query_lists_both_versions() {
-    assert_eq!(VERSION, "0.10");
-    assert_eq!(VERSIONS, ["0.9", "0.10"]);
+    assert_eq!(VERSION, "0.11");
+    assert_eq!(VERSIONS, ["0.10", "0.11"]);
     let q = command(query(1));
-    assert_eq!(q.get("v"), Some("0.9,0.10"));
+    assert_eq!(q.get("v"), Some("0.10,0.11"));
 }
 
 fn version_of(r: &Reply) -> Option<&str> {
@@ -1354,16 +1566,16 @@ fn version_of(r: &Reply) -> Option<&str> {
 #[test]
 fn a_host_answers_a_query_in_the_highest_version_it_shares() {
     for (listed, want) in [
-        ("0.9,0.10", Some("0.10")),
-        ("0.10,0.9", Some("0.10")),
-        ("0.9", Some("0.9")),
+        ("0.10,0.11", Some("0.11")),
+        ("0.11,0.10", Some("0.11")),
         ("0.10", Some("0.10")),
-        ("0.5,0.9,99.0", Some("0.9")),
+        ("0.11", Some("0.11")),
+        ("0.5,0.10,99.0", Some("0.10")),
         ("0.5", None),
-        ("0.8", None),
+        ("0.9", None),
         ("0.1", None),
+        ("0.110", None),
         ("0.100", None),
-        ("0.90", None),
         ("", None),
     ] {
         let q = msg(&[("a", "q"), ("n", "1"), ("v", listed)], b"");
@@ -1374,7 +1586,7 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
             Some(v) => assert_eq!((r.ok, version_of(&r)), (true, Some(v)), "v={listed}"),
             None => assert_eq!(
                 (r.ok, r.code.as_deref(), r.detail.as_deref()),
-                (false, Some("EVERSION"), Some("0.9,0.10")),
+                (false, Some("EVERSION"), Some("0.10,0.11")),
                 "v={listed}"
             ),
         }
@@ -1386,9 +1598,10 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
 #[test]
 fn the_detector_takes_either_version_and_refuses_others() {
     for (v, native) in [
-        ("0.9", true),
         ("0.10", true),
+        ("0.11", true),
         ("99.0", false),
+        ("0.9", false),
         ("0.8", false),
         ("0.7", false),
         ("0.6", false),
