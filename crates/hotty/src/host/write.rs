@@ -393,6 +393,7 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
         kind::DRAG_START | kind::DRAG | kind::DRAG_END => {
             let d = e.drag.as_ref()?;
             let precise = e.kind != kind::DRAG_START;
+            let end = e.kind == kind::DRAG_END;
             fields(
                 &mut w,
                 vec![
@@ -418,26 +419,52 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                     (precise && !d.pressure.is_empty())
                         .then(|| some("pressure", move |w| floats(w, &d.pressure)))
                         .flatten(),
+                    end.then_some(d.translation)
+                        .flatten()
+                        .and_then(|v| some("translation", move |w| floats(w, &v))),
+                    end.then_some(d.velocity)
+                        .flatten()
+                        .and_then(|v| some("velocity", move |w| floats(w, &v))),
+                    end.then_some(d.to.as_ref())
+                        .flatten()
+                        .and_then(|v| some("to", move |w| w.str(v))),
                 ],
             );
         }
         kind::GESTURE_START | kind::GESTURE | kind::GESTURE_END => {
-            let g = e.gesture?;
+            let g = e.gesture.as_ref()?;
             let start = e.kind == kind::GESTURE_START;
             fields(
                 &mut w,
                 vec![
                     (!start).then(|| float_field("scale", g.scale)).flatten(),
-                    (!start).then(|| float_field("angle", g.angle)).flatten(),
+                    (!start)
+                        .then(|| float_field("rotation", g.rotation))
+                        .flatten(),
                     int_field("c", Some(g.c)),
                     int_field("r", Some(g.r)),
                     int_field("x", g.x),
                     int_field("y", g.y),
                     int_field("fingers", Some(i64::from(g.fingers))),
+                    g.translation
+                        .filter(|_| e.kind == kind::GESTURE_END)
+                        .and_then(|v| some("translation", move |w| floats(w, &v))),
+                    g.origin
+                        .filter(|_| e.kind == kind::GESTURE_END)
+                        .and_then(|v| some("origin", move |w| floats(w, &v))),
+                    str_field("to", &g.to).filter(|_| e.kind == kind::GESTURE_END),
                     int_field("mods", mods.filter(|_| start)),
                     pointer_field().filter(|_| start),
                 ],
             );
+        }
+        kind::HEADING => {
+            let to = e.heading.as_ref()?;
+            fields(&mut w, vec![some("to", move |w| w.str(to))]);
+        }
+        kind::COAST_END => {
+            let at = e.coast_end?;
+            fields(&mut w, vec![some("translation", move |w| floats(w, &at))]);
         }
         kind::WHEEL => {
             let h = e.wheel?;
@@ -450,6 +477,8 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                     int_field("r", Some(h.r)),
                     int_field("x", h.x),
                     int_field("y", h.y),
+                    h.offset
+                        .and_then(|v| some("offset", move |w| floats(w, &v))),
                     int_field("mods", mods),
                     pointer_field(),
                     some("precise", move |w| w.bool(h.precise)),

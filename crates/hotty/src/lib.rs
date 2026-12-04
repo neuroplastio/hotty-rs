@@ -202,6 +202,11 @@ pub mod kind {
     /// The wheel or a touchpad's scroll over an element with
     /// `data-on~=wheel`, in CSS pixels, summed over a frame (SPEC §9.9).
     pub const WHEEL: &str = "wheel";
+    /// While an element with a `data-release` is dragged, where a release
+    /// would settle it changed (SPEC §9.11).
+    pub const HEADING: &str = "scrollsnapchanging";
+    /// A coast cut short (SPEC §9.11).
+    pub const COAST_END: &str = "coastend";
     /// An edit command, by its key or a menu, or a pick from the program's
     /// menu (SPEC §10.6, §10.7). It belongs to no surface.
     pub const COMMAND: &str = "command";
@@ -212,7 +217,7 @@ pub mod kind {
     /// belongs to no surface.
     pub const POINTER: &str = "pointer";
     /// Every kind this SDK knows, in SPEC §9's order.
-    pub const ALL: [&str; 24] = [
+    pub const ALL: [&str; 26] = [
         CLICK,
         CHANGE,
         INPUT,
@@ -234,6 +239,8 @@ pub mod kind {
         GESTURE,
         GESTURE_END,
         WHEEL,
+        HEADING,
+        COAST_END,
         COMMAND,
         CAPS,
         POINTER,
@@ -253,8 +260,14 @@ pub mod feature {
     pub const MENU: &str = "menu";
     /// It draws a placement with `b=1` under the cells, a backdrop (SPEC §5.2).
     pub const BACKDROP: &str = "backdrop";
+    /// It shows a drag locally while the program answers it, and says how
+    /// far and how fast it was let go (SPEC §9.11).
+    pub const FEEDBACK: &str = "feedback";
+    /// It settles a drag's release by the element's `data-release` (SPEC
+    /// §9.11).
+    pub const RELEASE: &str = "release";
     /// Every feature this SDK knows.
-    pub const ALL: [&str; 5] = [PASSTHROUGH, HOVER, COUNT, MENU, BACKDROP];
+    pub const ALL: [&str; 7] = [PASSTHROUGH, HOVER, COUNT, MENU, BACKDROP, FEEDBACK, RELEASE];
 }
 
 /// The error codes a host replies (SPEC §3.6).

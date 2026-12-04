@@ -118,6 +118,10 @@ impl Message {
         }
         let float_of = |key| d.and_then(|d| d.get(key)).and_then(Value::as_float);
         let bool_of = |key| d.and_then(|d| d.get(key)).and_then(Value::as_bool);
+        let pair = |key| match d.and_then(|d| d.get(key))?.as_array()? {
+            [x, y] => Some([x.as_float()?, y.as_float()?]),
+            _ => None,
+        };
         if matches!(
             k,
             "click"
@@ -203,6 +207,9 @@ impl Message {
                             .and_then(|d| d.get("pressure")?.as_array())
                             .map(|a| a.iter().filter_map(Value::as_float).collect())
                             .unwrap_or_default(),
+                        translation: pair("translation"),
+                        velocity: pair("velocity"),
+                        to: str_of("to"),
                     });
                 }
             }
@@ -214,13 +221,17 @@ impl Message {
                         x: int_of("x"),
                         y: int_of("y"),
                         scale: float_of("scale").unwrap_or(1.0),
-                        angle: float_of("angle").unwrap_or(0.0),
+                        rotation: float_of("rotation").unwrap_or(0.0),
                         fingers: int_of("fingers")
                             .and_then(|f| u32::try_from(f).ok())
                             .unwrap_or(0),
+                        translation: pair("translation"),
+                        origin: pair("origin"),
+                        to: str_of("to"),
                     });
                 }
             }
+            crate::kind::HEADING => e.heading = str_of("to"),
             "wheel" => {
                 if let (Some(c), Some(r)) = (int_of("c"), int_of("r")) {
                     e.wheel = Some(Wheel {
@@ -230,10 +241,12 @@ impl Message {
                         r,
                         x: int_of("x"),
                         y: int_of("y"),
+                        offset: pair("offset"),
                         precise: bool_of("precise") == Some(true),
                     });
                 }
             }
+            "coastend" => e.coast_end = pair("translation"),
             "hover" => {
                 let out = d.and_then(|d| d.get("out")).and_then(Value::as_bool) == Some(true);
                 e.hover = if out {
@@ -498,6 +511,12 @@ pub struct Event {
     /// A `wheel`'s pixels and place (SPEC §9.9); `None` when the detail has
     /// no `c` or `r`.
     pub wheel: Option<Wheel>,
+    /// Where a release would settle the element being dragged, its `to`,
+    /// as [`kind::HEADING`](crate::kind::HEADING) says (SPEC §9.11).
+    pub heading: Option<String>,
+    /// A `coastend`'s `translation`: where a coast that was cut short
+    /// stopped, counted as a `dragend`'s (SPEC §9.11).
+    pub coast_end: Option<[f64; 2]>,
     /// The event as it came: an event of a kind this SDK does not know has its detail in the payload.
     pub message: Message,
 }
@@ -561,6 +580,16 @@ pub struct Drag {
     /// 1; none for a mouse's or a touch's drag, or a host that cannot read
     /// it.
     pub pressure: Vec<f64>,
+    /// `translation`: how far the pointer moved from where the drag began
+    /// to the release, across and down, in the surface's CSS pixels; a
+    /// `dragend`'s (SPEC §9.1), `None` from a host without the feature.
+    pub translation: Option<[f64; 2]>,
+    /// `velocity`: how fast it moved when it was let go, in CSS pixels per
+    /// millisecond; a `dragend`'s.
+    pub velocity: Option<[f64; 2]>,
+    /// `to`: where a `data-release` settled the release (SPEC §9.11), on
+    /// the `dragend` of a `dismiss` or `notches` element.
+    pub to: Option<String>,
 }
 
 /// One move of a precise drag (SPEC §9.1): its steps in the element
@@ -611,7 +640,7 @@ pub struct Step {
 /// A gesture's centre and its transform since the start (SPEC §9.8): what
 /// `gesturestart`, `gesture` and `gestureend` carry. Each `gesture` has the
 /// whole transform, never a step.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Gesture {
     /// The surface's column under the fingers' centre, counted as a drag's
     /// is (SPEC §9.1); in `gesturestart`, where they were when the second
@@ -629,13 +658,22 @@ pub struct Gesture {
     pub scale: f64,
     /// How far they turned since the start, in degrees, clockwise, counted
     /// on past a whole turn; 0 when absent.
-    pub angle: f64,
+    pub rotation: f64,
     /// How many fingers are down; `gestureend` counts the one that lifted.
     pub fingers: u32,
+    /// A `gestureend`'s: how far the centre travelled (SPEC §9.8).
+    pub translation: Option<[f64; 2]>,
+    /// A `gestureend`'s: where the centre was at `gesturestart`, in CSS
+    /// pixels from the top left of the element's border box as the document
+    /// lays it out.
+    pub origin: Option<[f64; 2]>,
+    /// A `gestureend`'s, where `data-release` has a notch for the scale:
+    /// the one it settled on, as written (SPEC §9.11).
+    pub to: Option<String>,
 }
 
 impl Default for Gesture {
-    /// A gesture at its start: at cell 0, 0, scale 1, angle 0, no fingers.
+    /// A gesture at its start: at cell 0, 0, scale 1, rotation 0, no fingers.
     fn default() -> Gesture {
         Gesture {
             c: 0,
@@ -643,8 +681,11 @@ impl Default for Gesture {
             x: None,
             y: None,
             scale: 1.0,
-            angle: 0.0,
+            rotation: 0.0,
             fingers: 0,
+            translation: None,
+            origin: None,
+            to: None,
         }
     }
 }
@@ -667,6 +708,10 @@ pub struct Wheel {
     pub x: Option<i64>,
     /// The pointer's step down the element's height.
     pub y: Option<i64>,
+    /// Over an element with `data-wheel="move"`, the pointer in CSS pixels
+    /// from the top left of its border box as the document lays it out,
+    /// before any transform (SPEC §9.9).
+    pub offset: Option<[f64; 2]>,
     /// The device scrolls by pixels, a touchpad's or a free wheel's, not by
     /// a wheel's notches; false when absent. A canvas pans on a precise
     /// wheel and zooms on notches, or with Ctrl.
@@ -930,7 +975,10 @@ mod body {
         ("y", Int),
         ("fingers", Int),
         ("scale", Float),
-        ("angle", Float),
+        ("rotation", Float),
+        ("translation", Array(&Float)),
+        ("origin", Array(&Float)),
+        ("to", Str),
     ]);
 
     /// The type of a kind's detail; `None` for a kind whose detail this SDK
@@ -1009,6 +1057,9 @@ mod body {
                 ("cut", Bool),
                 ("pts", PTS),
                 ("pressure", PRESSURE),
+                ("translation", Array(&Float)),
+                ("velocity", Array(&Float)),
+                ("to", Str),
             ]),
             "gesturestart" => &Map(&[
                 ("c", Int),
@@ -1017,11 +1068,13 @@ mod body {
                 ("y", Int),
                 ("fingers", Int),
                 ("scale", Float),
-                ("angle", Float),
+                ("rotation", Float),
                 ("mods", Int),
                 ("pointer", Str),
             ]),
             "gesture" | "gestureend" => &GESTURE,
+            crate::kind::HEADING => &Map(&[("to", Str)]),
+            "coastend" => &Map(&[("translation", Array(&Float))]),
             "wheel" => &Map(&[
                 ("dx", Float),
                 ("dy", Float),
@@ -1029,6 +1082,7 @@ mod body {
                 ("r", Int),
                 ("x", Int),
                 ("y", Int),
+                ("offset", Array(&Float)),
                 ("mods", Int),
                 ("pointer", Str),
                 ("precise", Bool),

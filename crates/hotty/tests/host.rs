@@ -820,6 +820,8 @@ fn what_0_10_adds_reads_back() {
                 x: Some(3),
                 y: Some(1),
                 fingers: 2,
+                translation: None,
+                origin: None,
                 ..Gesture::default()
             }),
             ..ev(kind::GESTURE_START, Some("s"), "map")
@@ -829,8 +831,10 @@ fn what_0_10_adds_reads_back() {
                 c: 6,
                 r: -1,
                 scale: 1.5,
-                angle: -22.5,
+                rotation: -22.5,
                 fingers: 3,
+                translation: None,
+                origin: None,
                 ..Gesture::default()
             }),
             ..ev(kind::GESTURE, Some("s"), "map")
@@ -840,8 +844,10 @@ fn what_0_10_adds_reads_back() {
                 c: 6,
                 r: 1,
                 scale: 2.0,
-                angle: 540.0,
+                rotation: 540.0,
                 fingers: 2,
+                translation: None,
+                origin: None,
                 ..Gesture::default()
             }),
             ..ev(kind::GESTURE_END, Some("s"), "map")
@@ -856,6 +862,7 @@ fn what_0_10_adds_reads_back() {
                 r: 0,
                 x: None,
                 y: Some(1),
+                offset: None,
                 precise: true,
             }),
             ..ev(kind::WHEEL, Some("s"), "cv")
@@ -907,13 +914,15 @@ fn what_0_10_adds_is_written_only_where_set_and_on_its_kinds() {
     }));
     assert!(!e.message.payload.windows(3).any(|w| w == b"cut"));
     assert!(!e.message.payload.windows(7).any(|w| w == b"pointer"));
-    // A gesturestart has no scale or angle; a gesture no mods or pointer.
+    // A gesturestart has no scale or rotation; a gesture no mods or pointer.
     let g = Some(Gesture {
         fingers: 2,
+        translation: None,
+        origin: None,
         ..Gesture::default()
     });
     let start = encode_event(&Event {
-        gesture: g,
+        gesture: g.clone(),
         ..ev(kind::GESTURE_START, Some("s"), "map")
     });
     let start = event_of(start);
@@ -1626,4 +1635,37 @@ fn the_detector_takes_either_version_and_refuses_others() {
         );
         assert_eq!(d.caps().and_then(|c| c.v.as_deref()), native.then_some(v));
     }
+}
+
+#[test]
+fn what_local_feedback_adds_reads_back() {
+    let end = Some(Drag {
+        c: 4,
+        r: 1,
+        translation: Some([30.0, -2.5]),
+        velocity: Some([0.0, 1.25]),
+        to: Some("right".into()),
+        ..Drag::default()
+    });
+    let e = event_of(encode_event(&Event {
+        drag: end.clone(),
+        ..ev(kind::DRAG_END, Some("s"), "")
+    }));
+    assert_eq!(e.drag, end);
+    // They are a dragend's alone.
+    let moved = event_of(encode_event(&Event {
+        drag: end,
+        ..ev(kind::DRAG, Some("s"), "")
+    }));
+    let moved = moved.drag.expect("a drag");
+    assert_eq!(
+        (moved.translation, moved.velocity, moved.to),
+        (None, None, None)
+    );
+    let heading = Some("down".to_string());
+    let e = event_of(encode_event(&Event {
+        heading: heading.clone(),
+        ..ev(kind::HEADING, Some("s"), "sheet")
+    }));
+    assert_eq!(e.heading, heading);
 }

@@ -84,6 +84,9 @@ fn event_json(e: &Event) -> Value {
                 d.points.iter().map(|p| json!([p.x, p.y, p.ms])).collect::<Vec<_>>()
             })),
             "pressure": opt((!d.pressure.is_empty()).then(|| d.pressure.clone())),
+            "translation": opt(d.translation),
+            "velocity": opt(d.velocity),
+            "to": opt(d.to.clone()),
         }))),
         "hover": opt(e.hover.map(|h| json!({ "c": opt(h.c), "r": opt(h.r), "out": h.out }))),
         "move": opt(e.move_.map(|m| json!({
@@ -98,14 +101,15 @@ fn event_json(e: &Event) -> Value {
         "pointer": e.pointer,
         "finger": opt(e.finger),
         "cut": e.cut,
-        "gesture": opt(e.gesture.map(|g| json!({
+        "gesture": opt(e.gesture.as_ref().map(|g| json!({
             "c": g.c, "r": g.r, "x": opt(g.x), "y": opt(g.y),
-            "scale": g.scale, "angle": g.angle, "fingers": g.fingers,
+            "scale": g.scale, "rotation": g.rotation, "fingers": g.fingers,
         }))),
         "wheel": opt(e.wheel.map(|w| json!({
             "dx": w.dx, "dy": w.dy, "c": w.c, "r": w.r, "x": opt(w.x), "y": opt(w.y),
             "precise": w.precise,
         }))),
+        "heading": opt(e.heading.clone()),
         "view": opt(e.view.as_ref().map(|v| json!({
             "areas": v.areas.iter().map(|(k, a)| (k.clone(), area_json(a))).collect::<Map<_, _>>(),
             "at_end": v.at_end,
