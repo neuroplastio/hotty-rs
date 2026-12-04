@@ -466,6 +466,16 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
             let at = e.coast_end?;
             fields(&mut w, vec![some("translation", move |w| floats(w, &at))]);
         }
+        kind::WHEEL_END => {
+            let end = e.wheel_end.as_ref()?;
+            fields(
+                &mut w,
+                vec![
+                    some("translation", move |w| floats(w, &end.translation)),
+                    str_field("to", &end.to),
+                ],
+            );
+        }
         kind::WHEEL => {
             let h = e.wheel?;
             fields(

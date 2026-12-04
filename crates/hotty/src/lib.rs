@@ -104,13 +104,13 @@ pub const MAX_SIZE: u32 = 1000;
 /// The longest surface name (SPEC §5).
 pub const MAX_NAME: usize = 64;
 /// The protocol version this SDK is of: the highest it speaks (SPEC §4).
-pub const VERSION: &str = "0.11";
-/// The versions this SDK speaks, lowest first: `0.10` and `0.11`
+pub const VERSION: &str = "0.12";
+/// The versions this SDK speaks, lowest first: `0.10`, `0.11` and `0.12`
 /// (SPEC §15, SDK.md §3.8). Its query lists them lowest first,
-/// comma-separated (`0.10,0.11`), and it takes a host that answers in any
+/// comma-separated (`0.10,0.11,0.12`), and it takes a host that answers in any
 /// of them; the capabilities' `v` says which one it met. Versions compare
 /// as numbers, the minor too: 0.10 is after 0.9 (SPEC §4).
-pub const VERSIONS: &[&str] = &["0.10", "0.11"];
+pub const VERSIONS: &[&str] = &["0.10", "0.11", "0.12"];
 /// The most bytes a [`Decoder`] decodes one message to unless its `max`
 /// says otherwise (SDK.md §3.6): 16 MiB.
 pub const DEFAULT_MAX: usize = 16 << 20;
@@ -204,9 +204,12 @@ pub mod kind {
     pub const WHEEL: &str = "wheel";
     /// While an element with a `data-release` is dragged, where a release
     /// would settle it changed (SPEC §9.11).
-    pub const HEADING: &str = "scrollsnapchanging";
+    pub const HEADING: &str = "heading";
     /// A coast cut short (SPEC §9.11).
     pub const COAST_END: &str = "coastend";
+    /// The wheel moving an element with `data-wheel="move"` came to rest
+    /// and the host settled it (SPEC §9.11).
+    pub const WHEEL_END: &str = "wheelend";
     /// An edit command, by its key or a menu, or a pick from the program's
     /// menu (SPEC §10.6, §10.7). It belongs to no surface.
     pub const COMMAND: &str = "command";
@@ -217,7 +220,7 @@ pub mod kind {
     /// belongs to no surface.
     pub const POINTER: &str = "pointer";
     /// Every kind this SDK knows, in SPEC §9's order.
-    pub const ALL: [&str; 26] = [
+    pub const ALL: [&str; 27] = [
         CLICK,
         CHANGE,
         INPUT,
@@ -241,6 +244,7 @@ pub mod kind {
         WHEEL,
         HEADING,
         COAST_END,
+        WHEEL_END,
         COMMAND,
         CAPS,
         POINTER,
@@ -260,14 +264,12 @@ pub mod feature {
     pub const MENU: &str = "menu";
     /// It draws a placement with `b=1` under the cells, a backdrop (SPEC §5.2).
     pub const BACKDROP: &str = "backdrop";
-    /// It shows a drag locally while the program answers it, and says how
-    /// far and how fast it was let go (SPEC §9.11).
-    pub const FEEDBACK: &str = "feedback";
-    /// It settles a drag's release by the element's `data-release` (SPEC
+    /// It shows a drag, a gesture and a wheel locally while the program
+    /// answers, and settles a release by the element's `data-release` (SPEC
     /// §9.11).
     pub const RELEASE: &str = "release";
     /// Every feature this SDK knows.
-    pub const ALL: [&str; 7] = [PASSTHROUGH, HOVER, COUNT, MENU, BACKDROP, FEEDBACK, RELEASE];
+    pub const ALL: [&str; 6] = [PASSTHROUGH, HOVER, COUNT, MENU, BACKDROP, RELEASE];
 }
 
 /// The error codes a host replies (SPEC §3.6).

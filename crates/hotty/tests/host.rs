@@ -587,12 +587,12 @@ fn the_capabilities_read_back() {
     assert_eq!(r.caps, Some(want), "an int is held within 2^53 - 1");
     assert_eq!(r.n, Some(1));
 
-    assert_eq!(r.caps.as_ref().and_then(|c| c.v.as_deref()), Some("0.11"));
+    assert_eq!(r.caps.as_ref().and_then(|c| c.v.as_deref()), Some("0.12"));
     let old = msg(&[("a", "q"), ("n", "1"), ("v", "0.3")], b"");
     let r = reply_of(reply_query(&old, &caps));
     assert_eq!(
         (r.ok, r.code.as_deref(), r.detail.as_deref()),
-        (false, Some("EVERSION"), Some("0.10,0.11"))
+        (false, Some("EVERSION"), Some("0.10,0.11,0.12"))
     );
     assert_eq!(
         hotty::host::caps_body(&Caps::default()),
@@ -1561,11 +1561,11 @@ fn the_chunks_after_one_too_large_to_hold_are_dropped_too() {
 // --- the versions (SPEC §4, §15) ---------------------------------------------
 
 #[test]
-fn the_query_lists_both_versions() {
-    assert_eq!(VERSION, "0.11");
-    assert_eq!(VERSIONS, ["0.10", "0.11"]);
+fn the_query_lists_every_version() {
+    assert_eq!(VERSION, "0.12");
+    assert_eq!(VERSIONS, ["0.10", "0.11", "0.12"]);
     let q = command(query(1));
-    assert_eq!(q.get("v"), Some("0.10,0.11"));
+    assert_eq!(q.get("v"), Some("0.10,0.11,0.12"));
 }
 
 fn version_of(r: &Reply) -> Option<&str> {
@@ -1579,6 +1579,7 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
         ("0.11,0.10", Some("0.11")),
         ("0.10", Some("0.10")),
         ("0.11", Some("0.11")),
+        ("0.10,0.11,0.12", Some("0.12")),
         ("0.5,0.10,99.0", Some("0.10")),
         ("0.5", None),
         ("0.9", None),
@@ -1595,7 +1596,7 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
             Some(v) => assert_eq!((r.ok, version_of(&r)), (true, Some(v)), "v={listed}"),
             None => assert_eq!(
                 (r.ok, r.code.as_deref(), r.detail.as_deref()),
-                (false, Some("EVERSION"), Some("0.10,0.11")),
+                (false, Some("EVERSION"), Some("0.10,0.11,0.12")),
                 "v={listed}"
             ),
         }
@@ -1609,6 +1610,7 @@ fn the_detector_takes_either_version_and_refuses_others() {
     for (v, native) in [
         ("0.10", true),
         ("0.11", true),
+        ("0.12", true),
         ("99.0", false),
         ("0.9", false),
         ("0.8", false),
@@ -1668,4 +1670,13 @@ fn what_local_feedback_adds_reads_back() {
         ..ev(kind::HEADING, Some("s"), "sheet")
     }));
     assert_eq!(e.heading, heading);
+    let wheel_end = Some(WheelEnd {
+        translation: [-120.0, 0.0],
+        to: Some("left".into()),
+    });
+    let e = event_of(encode_event(&Event {
+        wheel_end: wheel_end.clone(),
+        ..ev(kind::WHEEL_END, Some("s"), "toast")
+    }));
+    assert_eq!(e.wheel_end, wheel_end);
 }

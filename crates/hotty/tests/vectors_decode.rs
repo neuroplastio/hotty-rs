@@ -110,6 +110,9 @@ fn event_json(e: &Event) -> Value {
             "precise": w.precise,
         }))),
         "heading": opt(e.heading.clone()),
+        "wheel_end": opt(e.wheel_end.as_ref().map(|w| json!({
+            "translation": w.translation, "to": opt(w.to.clone()),
+        }))),
         "view": opt(e.view.as_ref().map(|v| json!({
             "areas": v.areas.iter().map(|(k, a)| (k.clone(), area_json(a))).collect::<Map<_, _>>(),
             "at_end": v.at_end,

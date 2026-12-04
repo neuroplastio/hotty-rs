@@ -247,6 +247,12 @@ impl Message {
                 }
             }
             "coastend" => e.coast_end = pair("translation"),
+            "wheelend" => {
+                e.wheel_end = pair("translation").map(|translation| WheelEnd {
+                    translation,
+                    to: str_of("to"),
+                })
+            }
             "hover" => {
                 let out = d.and_then(|d| d.get("out")).and_then(Value::as_bool) == Some(true);
                 e.hover = if out {
@@ -517,6 +523,8 @@ pub struct Event {
     /// A `coastend`'s `translation`: where a coast that was cut short
     /// stopped, counted as a `dragend`'s (SPEC §9.11).
     pub coast_end: Option<[f64; 2]>,
+    /// A `wheelend`'s detail (SPEC §9.11).
+    pub wheel_end: Option<WheelEnd>,
     /// The event as it came: an event of a kind this SDK does not know has its detail in the payload.
     pub message: Message,
 }
@@ -589,6 +597,17 @@ pub struct Drag {
     pub velocity: Option<[f64; 2]>,
     /// `to`: where a `data-release` settled the release (SPEC §9.11), on
     /// the `dragend` of a `dismiss` or `notches` element.
+    pub to: Option<String>,
+}
+
+/// Where the wheel left an element with `data-wheel="move"`, once it rests
+/// (SPEC §9.11).
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct WheelEnd {
+    /// How far the element is shown from where the document has it, across
+    /// and down, in CSS pixels.
+    pub translation: [f64; 2],
+    /// Where a `data-release` settled it.
     pub to: Option<String>,
 }
 
@@ -1075,6 +1094,7 @@ mod body {
             "gesture" | "gestureend" => &GESTURE,
             crate::kind::HEADING => &Map(&[("to", Str)]),
             "coastend" => &Map(&[("translation", Array(&Float))]),
+            "wheelend" => &Map(&[("translation", Array(&Float)), ("to", Str)]),
             "wheel" => &Map(&[
                 ("dx", Float),
                 ("dy", Float),
