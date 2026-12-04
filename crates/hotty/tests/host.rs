@@ -1680,3 +1680,29 @@ fn what_local_feedback_adds_reads_back() {
     }));
     assert_eq!(e.wheel_end, wheel_end);
 }
+
+#[test]
+fn a_gestures_turn_is_angle_before_0_12() {
+    let e = Event {
+        gesture: Some(Gesture {
+            rotation: 12.5,
+            fingers: 2,
+            ..Gesture::default()
+        }),
+        ..ev(kind::GESTURE, Some("s"), "map")
+    };
+    for (version, key, other) in [
+        ("0.12", "rotation", "angle"),
+        ("0.11", "angle", "rotation"),
+        ("0.10", "angle", "rotation"),
+    ] {
+        let wire = hotty::host::encode_event_in(&e, version);
+        let read = event_of(wire);
+        let has = |k: &str| {
+            let k = k.as_bytes();
+            read.message.payload.windows(k.len()).any(|w| w == k)
+        };
+        assert!(has(key) && !has(other), "{version}");
+        assert_eq!(read.gesture.map(|g| g.rotation), Some(12.5), "{version}");
+    }
+}

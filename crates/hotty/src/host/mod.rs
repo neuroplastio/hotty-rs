@@ -13,7 +13,7 @@
 //!   them: which paced surface's rounds, or the stream's, it answers (SPEC
 //!   §9.10). A relay translates it for its own hop with
 //!   [`ack_of`](crate::ack_of) and [`with_ack`](crate::with_ack).
-//! - [`reply_ok`], [`reply_err`], [`reply_query`], [`reply_hit`] and [`encode_event`]
+//! - [`reply_ok`], [`reply_err`], [`reply_query`], [`reply_hit`], [`encode_event`] and [`encode_event_in`]
 //!   write what a host sends, each body typed as SPEC §3.3 types it.
 //!
 //! ```
@@ -44,6 +44,6 @@ pub use read::{
 };
 pub use split::{Output, Seq, Splitter};
 pub use write::{
-    caps_body, encode_event, error_body, hit_body, reply_caps, reply_err, reply_hit, reply_ok,
-    reply_query,
+    caps_body, encode_event, encode_event_in, error_body, hit_body, reply_caps, reply_err,
+    reply_hit, reply_ok, reply_query,
 };

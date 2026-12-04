@@ -6,11 +6,12 @@
 //! sent as nil. Nothing is written that a body may not hold (SPEC §3.3): an
 //! int is held within 2^53 − 1 of zero. Never compressed.
 
+use crate::acks::version_at_least;
 use crate::control::Control;
 use crate::encode::encode_plain;
 use crate::messages::{Area, Caps, Error, Event, HitCell, Message, Point};
 use crate::msgpack::Writer;
-use crate::{VERSIONS, code, kind};
+use crate::{VERSION, VERSIONS, code, kind};
 
 use super::read::answer_in;
 
@@ -265,8 +266,15 @@ fn some<'a>(k: &'static str, f: impl Fn(&mut Writer) + 'a) -> Option<Field<'a>> 
     Some((k, Box::new(f)))
 }
 
-/// What `e` carries for its kind, as its detail (SPEC §9); `None` for none.
-fn detail_of(e: &Event) -> Option<Vec<u8>> {
+/// What `e` carries for its kind, as its detail (SPEC §9) in a session of
+/// `version`; `None` for none.
+fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
+    // A gesture's turn was `angle` before 0.12.
+    let turn = if version_at_least(version, (0, 12)) {
+        "rotation"
+    } else {
+        "angle"
+    };
     let mut w = Writer::new();
     let mods = (e.mods != 0).then_some(i64::from(e.mods));
     let str_field = |k: &'static str, v: &Option<String>| {
@@ -438,9 +446,7 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
                 &mut w,
                 vec![
                     (!start).then(|| float_field("scale", g.scale)).flatten(),
-                    (!start)
-                        .then(|| float_field("rotation", g.rotation))
-                        .flatten(),
+                    (!start).then(|| float_field(turn, g.rotation)).flatten(),
                     int_field("c", Some(g.c)),
                     int_field("r", Some(g.r)),
                     int_field("x", g.x),
@@ -573,6 +579,13 @@ fn detail_of(e: &Event) -> Option<Vec<u8>> {
 /// a `caps` or a `pointer` event is the terminal's, and names neither a
 /// surface nor an element (SPEC §9).
 pub fn encode_event(e: &Event) -> String {
+    encode_event_in(e, VERSION)
+}
+
+/// [`encode_event`] in a session of `version`, the capabilities' `v`: a
+/// gesture's turn is `angle` before 0.12 and `rotation` from it. What else a
+/// version added, the host leaves unset in the ones before.
+pub fn encode_event_in(e: &Event, version: &str) -> String {
     let mut c = Control::from([("a", "ev")]);
     let terminal = matches!(e.kind.as_str(), kind::COMMAND | kind::CAPS | kind::POINTER);
     if !terminal && let Some(s) = &e.surface {
@@ -585,5 +598,5 @@ pub fn encode_event(e: &Event) -> String {
     if !e.message.payload.is_empty() {
         return encode_plain(&c, &e.message.payload);
     }
-    encode_plain(&c, &detail_of(e).unwrap_or_default())
+    encode_plain(&c, &detail_of(e, version).unwrap_or_default())
 }

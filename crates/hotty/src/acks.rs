@@ -260,7 +260,7 @@ fn command_at(b: &[u8]) -> Option<(usize, usize)> {
 }
 
 // Whether `v`, `major.minor`, is `at` or later, each compared as a number.
-fn version_at_least(v: &str, at: (u64, u64)) -> bool {
+pub(crate) fn version_at_least(v: &str, at: (u64, u64)) -> bool {
     let Some((major, minor)) = v.split_once('.') else {
         return false;
     };

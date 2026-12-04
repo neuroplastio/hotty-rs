@@ -221,7 +221,10 @@ impl Message {
                         x: int_of("x"),
                         y: int_of("y"),
                         scale: float_of("scale").unwrap_or(1.0),
-                        rotation: float_of("rotation").unwrap_or(0.0),
+                        // `angle` is what a session before 0.12 calls it.
+                        rotation: float_of("rotation")
+                            .or_else(|| float_of("angle"))
+                            .unwrap_or(0.0),
                         fingers: int_of("fingers")
                             .and_then(|f| u32::try_from(f).ok())
                             .unwrap_or(0),
@@ -995,6 +998,7 @@ mod body {
         ("fingers", Int),
         ("scale", Float),
         ("rotation", Float),
+        ("angle", Float),
         ("translation", Array(&Float)),
         ("origin", Array(&Float)),
         ("to", Str),
@@ -1088,6 +1092,7 @@ mod body {
                 ("fingers", Int),
                 ("scale", Float),
                 ("rotation", Float),
+                ("angle", Float),
                 ("mods", Int),
                 ("pointer", Str),
             ]),

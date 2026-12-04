@@ -103,7 +103,8 @@ fn event_json(e: &Event) -> Value {
         "cut": e.cut,
         "gesture": opt(e.gesture.as_ref().map(|g| json!({
             "c": g.c, "r": g.r, "x": opt(g.x), "y": opt(g.y),
-            "scale": g.scale, "rotation": g.rotation, "fingers": g.fingers,
+            "scale": g.scale, "rotation": g.rotation, "angle": g.rotation,
+            "fingers": g.fingers,
         }))),
         "wheel": opt(e.wheel.map(|w| json!({
             "dx": w.dx, "dy": w.dy, "c": w.c, "r": w.r, "x": opt(w.x), "y": opt(w.y),
