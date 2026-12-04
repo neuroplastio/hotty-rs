@@ -9,7 +9,7 @@ fn the_vectors_are_this_sdks_version() {
 }
 
 /// The crates' MAJOR.MINOR is the spec version this SDK speaks, and PATCH
-/// their own (gov P-5 rule 6): 0.11.x speaks hotty 0.11, and 0.10 too.
+/// their own (gov P-5 rule 6): 0.12.x speaks hotty 0.12, and 0.11 too.
 #[test]
 fn the_crates_are_this_sdks_version() {
     let v = env!("CARGO_PKG_VERSION");

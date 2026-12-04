@@ -7,15 +7,15 @@ them. It follows the hotty repository's SDK.md: the same two layers, names
 and defaults as the other SDKs, and every SDK section of the conformance
 vectors.
 
-It speaks hotty 0.11, and 0.10 too (`hotty::VERSIONS`, SPEC §15): a host's
+It speaks hotty 0.12, and 0.11 too (`hotty::VERSIONS`, SPEC §15): a host's
 replies and events carry msgpack bodies (SPEC §3.3), its query lists the
-versions it speaks (`a=q:n=1:v=0.10,0.11`, SPEC §4), and keys are named as
+versions it speaks (`a=q:n=1:v=0.11,0.12`, SPEC §4), and keys are named as
 myelin key names 0.1 names them (SPEC §10.4). A host that answers in either
 is a host to it, and the capabilities' `v` (`Caps::v`) says which one the
-program met. A 0.10 host paces nothing, and sends no `move`, no steps on a
-click, no `pts` or `pressure` on a drag and no `times` on a command: the SDK
-stamps no `ack` and sends no `ready` there (SDK.md §3.8, §4.9). The SDK uses
-the cells fallback with hosts of other versions.
+program met. A 0.11 host shows nothing of a drag itself, calls a gesture's
+turn `angle` (read as `rotation`) and sends none of 0.12's events and
+fields (SDK.md §3.8). The SDK uses the cells fallback with hosts of other
+versions.
 
 A surface placed with `pace` (`Placement::pace`, `Want::pace`,
 `Surface::pace`) has its frequent events paced by the program's answers
@@ -30,7 +30,7 @@ program on the `Terminal` alone.
 | `hotty` | the wire layer: builders, `encode`, `Decoder`, `Scanner`, `Detector`, replies, events and capabilities, keys and keymaps; a `Field` edited as a host edits one; `Link`, `Session` and `Terminal`; and `host`, what a host or a relay reads and writes | §3, §4.1, §4.3, §4.6 |
 | `hotty-ratatui` | hotty for a [ratatui](https://ratatui.rs) program: a `Surface` widget, a session that reads the terminal and hands back crossterm's events, a backend | §4.3 |
 
-0.11.x speaks hotty 0.11 and 0.10; the patch number is this repository's own.
+0.12.x speaks hotty 0.12 and 0.11; the patch number is this repository's own.
 
 ## Install
 
@@ -194,7 +194,8 @@ split.feed(&program_output, &mut |o| match o {
   an event's surface passes its detail on as it came. 0.11's fields are
   typed on `Event` (`move_`, `step`, a drag's `points` and `pressure`, a
   command's `times`) and written only where set, so a host leaves them
-  unset in a 0.10 session; pressure is always written as floats. A relay
+  unset where the session has none; `encode_event_in` leaves out 0.12's for
+  a 0.11 session. Pressure is always written as floats. A relay
   translates each hop's `ack` with `ack_of` and `with_ack` (SPEC §15).
 - `hotty::keys` has what a host that sees the key itself needs:
   `KeyParts`, `Keymap::press`, `Platform::edit_press`.

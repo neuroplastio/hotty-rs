@@ -24,7 +24,7 @@ commit for builds you can reproduce:
 hotty = { git = "https://github.com/neuroplastio/hotty-rs" }
 ```
 
-It speaks hotty 0.11 and 0.10. Its `Terminal` is Unix's: it opens `/dev/tty`. It
+It speaks hotty 0.12 and 0.11. Its `Terminal` is Unix's: it opens `/dev/tty`. It
 needs Rust 1.88 or later.
 
 ## Hello
@@ -60,7 +60,7 @@ What each step does:
 - **`Terminal::open`** opens the process's terminal, whatever its standard
   streams are, so `x=$(hello)` still draws on the screen. It fails when
   there is no terminal; then the program writes plain data.
-- **`detect`** asks the terminal whether it is a host of hotty 0.11 or 0.10, and
+- **`detect`** asks the terminal whether it is a host of hotty 0.12 or 0.11, and
   waits until the answer is in: at once on a host, 150 ms on a terminal
   that answers only its device attributes, 1.5 s at most.
 - **`print`** sends the document and places it at the cursor, in one
@@ -164,7 +164,7 @@ What the program hears follows the input:
   `event.cut` ended: a gesture, a hide or a new document cut it short.
 - **Gestures.** `data-on="gesture"` makes two fingers on the element a
   `gesturestart`, `gesture`s and a `gestureend`, each with
-  `event.gesture`: the centre's cell, `scale` and `angle` since the start,
+  `event.gesture`: the centre's cell, `scale` and `rotation` since the start,
   and the `fingers` down. Apply the whole transform to the view you had at
   the start.
 - **The wheel.** `data-on="wheel"` makes the wheel over the element a
@@ -188,8 +188,7 @@ busy, and the program answers each round. The `Session` and `Link` stamp
 every command with the count it answers, and the `Session` sends `ready`
 when nothing else went; a program on the `Terminal` alone calls
 `Terminal::ready` once it has handled what it read (SPEC §9.10, SDK.md
-§4.9). A paced surface that is never answered holds its drags. A 0.10
-host paces nothing and sends none of 0.11's fields (`Caps::v`).
+§4.9). A paced surface that is never answered holds its drags.
 
 ## Next
 

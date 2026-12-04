@@ -9,7 +9,7 @@
 use crate::acks::version_at_least;
 use crate::control::Control;
 use crate::encode::encode_plain;
-use crate::messages::{Area, Caps, Error, Event, HitCell, Message, Point};
+use crate::messages::{Area, Caps, Error, Event, HitCell, Message, Point, Vec2};
 use crate::msgpack::Writer;
 use crate::{VERSION, VERSIONS, code, kind};
 
@@ -266,15 +266,23 @@ fn some<'a>(k: &'static str, f: impl Fn(&mut Writer) + 'a) -> Option<Field<'a>> 
     Some((k, Box::new(f)))
 }
 
+fn pair_field<'a>(k: &'static str, v: Option<Vec2>) -> Option<Field<'a>> {
+    v.and_then(|v| some(k, move |w| floats(w, &[v.x, v.y])))
+}
+
+fn to_field(to: &str) -> Option<Field<'_>> {
+    (!to.is_empty())
+        .then(|| some("to", move |w| w.str(to)))
+        .flatten()
+}
+
 /// What `e` carries for its kind, as its detail (SPEC §9) in a session of
 /// `version`; `None` for none.
 fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
-    // A gesture's turn was `angle` before 0.12.
-    let turn = if version_at_least(version, (0, 12)) {
-        "rotation"
-    } else {
-        "angle"
-    };
+    // A gesture's turn was `angle` before 0.12, and a session then has none
+    // of the fields 0.12 added.
+    let v012 = version_at_least(version, (0, 12));
+    let turn = if v012 { "rotation" } else { "angle" };
     let mut w = Writer::new();
     let mods = (e.mods != 0).then_some(i64::from(e.mods));
     let str_field = |k: &'static str, v: &Option<String>| {
@@ -427,21 +435,16 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                     (precise && !d.pressure.is_empty())
                         .then(|| some("pressure", move |w| floats(w, &d.pressure)))
                         .flatten(),
-                    end.then_some(d.translation)
-                        .flatten()
-                        .and_then(|v| some("translation", move |w| floats(w, &v))),
-                    end.then_some(d.velocity)
-                        .flatten()
-                        .and_then(|v| some("velocity", move |w| floats(w, &v))),
-                    end.then_some(d.to.as_ref())
-                        .flatten()
-                        .and_then(|v| some("to", move |w| w.str(v))),
+                    pair_field("translation", e.translation.filter(|_| end && v012)),
+                    pair_field("velocity", e.velocity.filter(|_| end && v012)),
+                    to_field(&e.to).filter(|_| end && v012),
                 ],
             );
         }
         kind::GESTURE_START | kind::GESTURE | kind::GESTURE_END => {
             let g = e.gesture.as_ref()?;
             let start = e.kind == kind::GESTURE_START;
+            let ended = v012 && e.kind == kind::GESTURE_END;
             fields(
                 &mut w,
                 vec![
@@ -452,36 +455,26 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                     int_field("x", g.x),
                     int_field("y", g.y),
                     int_field("fingers", Some(i64::from(g.fingers))),
-                    g.translation
-                        .filter(|_| e.kind == kind::GESTURE_END)
-                        .and_then(|v| some("translation", move |w| floats(w, &v))),
-                    g.origin
-                        .filter(|_| e.kind == kind::GESTURE_END)
-                        .and_then(|v| some("origin", move |w| floats(w, &v))),
-                    str_field("to", &g.to).filter(|_| e.kind == kind::GESTURE_END),
+                    pair_field("translation", e.translation.filter(|_| ended)),
+                    pair_field("origin", e.origin.filter(|_| ended)),
+                    to_field(&e.to).filter(|_| ended),
                     int_field("mods", mods.filter(|_| start)),
                     pointer_field().filter(|_| start),
                 ],
             );
         }
-        kind::HEADING => {
-            let to = e.heading.as_ref()?;
-            fields(&mut w, vec![some("to", move |w| w.str(to))]);
-        }
-        kind::COAST_END => {
-            let at = e.coast_end?;
-            fields(&mut w, vec![some("translation", move |w| floats(w, &at))]);
-        }
-        kind::WHEEL_END => {
-            let end = e.wheel_end.as_ref()?;
-            fields(
-                &mut w,
-                vec![
-                    some("translation", move |w| floats(w, &end.translation)),
-                    str_field("to", &end.to),
-                ],
-            );
-        }
+        kind::HEADING => fields(&mut w, vec![Some(to_field(&e.to)?)]),
+        kind::COAST_END => fields(
+            &mut w,
+            vec![Some(pair_field("translation", e.translation)?)],
+        ),
+        kind::WHEEL_END => fields(
+            &mut w,
+            vec![
+                Some(pair_field("translation", e.translation)?),
+                to_field(&e.to),
+            ],
+        ),
         kind::WHEEL => {
             let h = e.wheel?;
             fields(
@@ -493,8 +486,7 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                     int_field("r", Some(h.r)),
                     int_field("x", h.x),
                     int_field("y", h.y),
-                    h.offset
-                        .and_then(|v| some("offset", move |w| floats(w, &v))),
+                    pair_field("offset", e.offset.filter(|_| v012)),
                     int_field("mods", mods),
                     pointer_field(),
                     some("precise", move |w| w.bool(h.precise)),

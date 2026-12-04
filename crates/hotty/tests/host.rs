@@ -509,7 +509,7 @@ fn the_quiet_level_is_the_wires() {
     assert_eq!(q(&[("a", "doc"), ("n", "3"), ("q", "2")]), Quiet::NoReply);
     assert_eq!(q(&[("a", "doc"), ("q", "7")]), Quiet::ReplyOnError);
     assert!(speaks(&command(query(1))));
-    assert!(speaks(&msg(&[("a", "q"), ("v", "0.5,0.10")], b"")));
+    assert!(speaks(&msg(&[("a", "q"), ("v", "0.5,0.11")], b"")));
     assert!(!speaks(&msg(&[("a", "q"), ("v", "0.5")], b"")));
 }
 
@@ -592,7 +592,7 @@ fn the_capabilities_read_back() {
     let r = reply_of(reply_query(&old, &caps));
     assert_eq!(
         (r.ok, r.code.as_deref(), r.detail.as_deref()),
-        (false, Some("EVERSION"), Some("0.10,0.11,0.12"))
+        (false, Some("EVERSION"), Some("0.11,0.12"))
     );
     assert_eq!(
         hotty::host::caps_body(&Caps::default()),
@@ -820,8 +820,6 @@ fn what_0_10_adds_reads_back() {
                 x: Some(3),
                 y: Some(1),
                 fingers: 2,
-                translation: None,
-                origin: None,
                 ..Gesture::default()
             }),
             ..ev(kind::GESTURE_START, Some("s"), "map")
@@ -833,8 +831,6 @@ fn what_0_10_adds_reads_back() {
                 scale: 1.5,
                 rotation: -22.5,
                 fingers: 3,
-                translation: None,
-                origin: None,
                 ..Gesture::default()
             }),
             ..ev(kind::GESTURE, Some("s"), "map")
@@ -846,8 +842,6 @@ fn what_0_10_adds_reads_back() {
                 scale: 2.0,
                 rotation: 540.0,
                 fingers: 2,
-                translation: None,
-                origin: None,
                 ..Gesture::default()
             }),
             ..ev(kind::GESTURE_END, Some("s"), "map")
@@ -862,7 +856,6 @@ fn what_0_10_adds_reads_back() {
                 r: 0,
                 x: None,
                 y: Some(1),
-                offset: None,
                 precise: true,
             }),
             ..ev(kind::WHEEL, Some("s"), "cv")
@@ -917,8 +910,6 @@ fn what_0_10_adds_is_written_only_where_set_and_on_its_kinds() {
     // A gesturestart has no scale or rotation; a gesture no mods or pointer.
     let g = Some(Gesture {
         fingers: 2,
-        translation: None,
-        origin: None,
         ..Gesture::default()
     });
     let start = encode_event(&Event {
@@ -1563,9 +1554,9 @@ fn the_chunks_after_one_too_large_to_hold_are_dropped_too() {
 #[test]
 fn the_query_lists_every_version() {
     assert_eq!(VERSION, "0.12");
-    assert_eq!(VERSIONS, ["0.10", "0.11", "0.12"]);
+    assert_eq!(VERSIONS, ["0.11", "0.12"]);
     let q = command(query(1));
-    assert_eq!(q.get("v"), Some("0.10,0.11,0.12"));
+    assert_eq!(q.get("v"), Some("0.11,0.12"));
 }
 
 fn version_of(r: &Reply) -> Option<&str> {
@@ -1577,10 +1568,10 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
     for (listed, want) in [
         ("0.10,0.11", Some("0.11")),
         ("0.11,0.10", Some("0.11")),
-        ("0.10", Some("0.10")),
+        ("0.10", None),
         ("0.11", Some("0.11")),
-        ("0.10,0.11,0.12", Some("0.12")),
-        ("0.5,0.10,99.0", Some("0.10")),
+        ("0.11,0.12", Some("0.12")),
+        ("0.5,0.11,99.0", Some("0.11")),
         ("0.5", None),
         ("0.9", None),
         ("0.1", None),
@@ -1596,7 +1587,7 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
             Some(v) => assert_eq!((r.ok, version_of(&r)), (true, Some(v)), "v={listed}"),
             None => assert_eq!(
                 (r.ok, r.code.as_deref(), r.detail.as_deref()),
-                (false, Some("EVERSION"), Some("0.10,0.11,0.12")),
+                (false, Some("EVERSION"), Some("0.11,0.12")),
                 "v={listed}"
             ),
         }
@@ -1608,7 +1599,7 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
 #[test]
 fn the_detector_takes_either_version_and_refuses_others() {
     for (v, native) in [
-        ("0.10", true),
+        ("0.10", false),
         ("0.11", true),
         ("0.12", true),
         ("99.0", false),
@@ -1641,44 +1632,70 @@ fn the_detector_takes_either_version_and_refuses_others() {
 
 #[test]
 fn what_local_feedback_adds_reads_back() {
-    let end = Some(Drag {
+    let at = |x, y| Some(Vec2 { x, y });
+    let drag = Some(Drag {
         c: 4,
         r: 1,
-        translation: Some([30.0, -2.5]),
-        velocity: Some([0.0, 1.25]),
-        to: Some("right".into()),
         ..Drag::default()
     });
-    let e = event_of(encode_event(&Event {
-        drag: end.clone(),
+    let end = Event {
+        drag: drag.clone(),
+        translation: at(30.0, -2.5),
+        velocity: at(0.0, 1.25),
+        to: "right".into(),
         ..ev(kind::DRAG_END, Some("s"), "")
-    }));
-    assert_eq!(e.drag, end);
+    };
+    let e = event_of(encode_event(&end));
+    assert_eq!(
+        (e.translation, e.velocity, e.to),
+        (at(30.0, -2.5), at(0.0, 1.25), "right".to_string())
+    );
     // They are a dragend's alone.
     let moved = event_of(encode_event(&Event {
-        drag: end,
-        ..ev(kind::DRAG, Some("s"), "")
+        kind: kind::DRAG.into(),
+        ..end
     }));
-    let moved = moved.drag.expect("a drag");
     assert_eq!(
-        (moved.translation, moved.velocity, moved.to),
-        (None, None, None)
+        (moved.translation, moved.velocity, moved.to.as_str()),
+        (None, None, "")
     );
-    let heading = Some("down".to_string());
     let e = event_of(encode_event(&Event {
-        heading: heading.clone(),
+        to: "down".into(),
         ..ev(kind::HEADING, Some("s"), "sheet")
     }));
-    assert_eq!(e.heading, heading);
-    let wheel_end = Some(WheelEnd {
-        translation: [-120.0, 0.0],
-        to: Some("left".into()),
-    });
+    assert_eq!(e.to, "down");
     let e = event_of(encode_event(&Event {
-        wheel_end: wheel_end.clone(),
+        translation: at(-120.0, 0.0),
+        to: "left".into(),
         ..ev(kind::WHEEL_END, Some("s"), "toast")
     }));
-    assert_eq!(e.wheel_end, wheel_end);
+    assert_eq!((e.translation, e.to.as_str()), (at(-120.0, 0.0), "left"));
+}
+
+#[test]
+fn a_session_before_0_12_hears_none_of_its_fields() {
+    let at = |x, y| Some(Vec2 { x, y });
+    let e = Event {
+        drag: Some(Drag::default()),
+        translation: at(30.0, -2.5),
+        velocity: at(0.0, 1.25),
+        to: "right".into(),
+        ..ev(kind::DRAG_END, Some("s"), "")
+    };
+    let d = event_of(hotty::host::encode_event_in(&e, "0.11"));
+    assert_eq!((d.translation, d.velocity, d.to.as_str()), (None, None, ""));
+    let e = Event {
+        gesture: Some(Gesture {
+            fingers: 2,
+            ..Gesture::default()
+        }),
+        translation: at(4.0, 0.0),
+        origin: at(1.0, 2.0),
+        to: "2".into(),
+        ..ev(kind::GESTURE_END, Some("s"), "map")
+    };
+    let g = event_of(hotty::host::encode_event_in(&e, "0.11"));
+    assert_eq!((g.translation, g.origin, g.to.as_str()), (None, None, ""));
 }
 
 #[test]
@@ -1691,11 +1708,7 @@ fn a_gestures_turn_is_angle_before_0_12() {
         }),
         ..ev(kind::GESTURE, Some("s"), "map")
     };
-    for (version, key, other) in [
-        ("0.12", "rotation", "angle"),
-        ("0.11", "angle", "rotation"),
-        ("0.10", "angle", "rotation"),
-    ] {
+    for (version, key, other) in [("0.12", "rotation", "angle"), ("0.11", "angle", "rotation")] {
         let wire = hotty::host::encode_event_in(&e, version);
         let read = event_of(wire);
         let has = |k: &str| {

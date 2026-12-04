@@ -44,6 +44,10 @@ fn opt<T: Into<Value>>(v: Option<T>) -> Value {
     v.map_or(Value::Null, Into::into)
 }
 
+fn pair(v: Option<hotty::Vec2>) -> Value {
+    opt(v.map(|v| json!([v.x, v.y])))
+}
+
 fn reply_json(r: &Reply) -> Value {
     json!({
         "ok": r.ok,
@@ -84,9 +88,6 @@ fn event_json(e: &Event) -> Value {
                 d.points.iter().map(|p| json!([p.x, p.y, p.ms])).collect::<Vec<_>>()
             })),
             "pressure": opt((!d.pressure.is_empty()).then(|| d.pressure.clone())),
-            "translation": opt(d.translation),
-            "velocity": opt(d.velocity),
-            "to": opt(d.to.clone()),
         }))),
         "hover": opt(e.hover.map(|h| json!({ "c": opt(h.c), "r": opt(h.r), "out": h.out }))),
         "move": opt(e.move_.map(|m| json!({
@@ -110,10 +111,11 @@ fn event_json(e: &Event) -> Value {
             "dx": w.dx, "dy": w.dy, "c": w.c, "r": w.r, "x": opt(w.x), "y": opt(w.y),
             "precise": w.precise,
         }))),
-        "heading": opt(e.heading.clone()),
-        "wheel_end": opt(e.wheel_end.as_ref().map(|w| json!({
-            "translation": w.translation, "to": opt(w.to.clone()),
-        }))),
+        "translation": pair(e.translation),
+        "velocity": pair(e.velocity),
+        "origin": pair(e.origin),
+        "offset": pair(e.offset),
+        "to": e.to,
         "view": opt(e.view.as_ref().map(|v| json!({
             "areas": v.areas.iter().map(|(k, a)| (k.clone(), area_json(a))).collect::<Map<_, _>>(),
             "at_end": v.at_end,

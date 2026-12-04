@@ -105,12 +105,12 @@ pub const MAX_SIZE: u32 = 1000;
 pub const MAX_NAME: usize = 64;
 /// The protocol version this SDK is of: the highest it speaks (SPEC §4).
 pub const VERSION: &str = "0.12";
-/// The versions this SDK speaks, lowest first: `0.10`, `0.11` and `0.12`
-/// (SPEC §15, SDK.md §3.8). Its query lists them lowest first,
-/// comma-separated (`0.10,0.11,0.12`), and it takes a host that answers in any
-/// of them; the capabilities' `v` says which one it met. Versions compare
-/// as numbers, the minor too: 0.10 is after 0.9 (SPEC §4).
-pub const VERSIONS: &[&str] = &["0.10", "0.11", "0.12"];
+/// The versions this SDK speaks, lowest first: `0.11` and `0.12` (SPEC §15,
+/// SDK.md §3.8). Its query lists them lowest first, comma-separated
+/// (`0.11,0.12`), and it takes a host that answers in either; the
+/// capabilities' `v` says which one it met. Versions compare as numbers,
+/// the minor too: 0.10 is after 0.9 (SPEC §4).
+pub const VERSIONS: &[&str] = &["0.11", "0.12"];
 /// The most bytes a [`Decoder`] decodes one message to unless its `max`
 /// says otherwise (SDK.md §3.6): 16 MiB.
 pub const DEFAULT_MAX: usize = 16 << 20;

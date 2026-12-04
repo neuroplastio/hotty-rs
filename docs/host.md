@@ -66,7 +66,7 @@ split.feed(&program_output, &mut |o| match o {
   treats `hit` as a query, implying level 0 with or without `n`.
 - **`quiet_of`** says how much of a reply a command asks for, and
   **`answer_in`** the version a query is answered in, the highest of
-  `hotty::VERSIONS` (0.11 and 0.10) it lists, or `None`; **`speaks`** whether
+  `hotty::VERSIONS` (0.12 and 0.11) it lists, or `None`; **`speaks`** whether
   it lists one.
 - **`placement_of`** reads `pace` with the other flags, `None` when it is
   left out. **`edit_of`** reads an `a=edit` into `EditTake { names, pace }`
@@ -75,9 +75,7 @@ split.feed(&program_output, &mut |o| match o {
 - **`answer_of`** reads the `ack` any command carries into `Answer {
   surface, ack }`, `surface` `None` for the terminal's stream, or returns
   `EINVAL` for one that is not a whole number up to 2^53 − 1 (SPEC §9.10).
-  `a=ready` is a command that carries `ack` and does nothing else. A host
-  reads neither in a 0.10 session, where `ack` is a key it does not know
-  and `a=ready` is `EINVAL`.
+  `a=ready` is a command that carries `ack` and does nothing else.
 
 ## Writing back
 
@@ -85,9 +83,9 @@ split.feed(&program_output, &mut |o| match o {
   `s` and names its action, with the keys a reply adds (a placement's `c`
   and `r`) or the error's code and detail.
 - **`reply_query`**: the capabilities to a query that lists a version of
-  `VERSIONS`, with `v` set to `answer_in`'s (a host that speaks 0.10 too
-  keeps that session as 0.10 has it, HOST.md §5), and `EVERSION` to one
-  that doesn't, its detail `0.10,0.11`. **`caps_body`** is the capabilities
+  `VERSIONS`, with `v` set to `answer_in`'s (a 0.11 session stays as 0.11
+  has it, HOST.md §5), and `EVERSION` to one that doesn't, its detail
+  `0.11,0.12`. **`caps_body`** is the capabilities
   alone.
 - **`reply_hit`** answers a hit query with a `hotty::HitCell`: the target
   `t`, empty for none, and the steps `tx` and `ty` where it has them (SPEC
@@ -110,8 +108,14 @@ split.feed(&program_output, &mut |o| match o {
   `move` event; `step` (`Step`, `x` and `y`) on a `click`, `press`,
   `auxclick` and `contextmenu`; a drag's `points` (`Point { x, y, ms }`,
   written as `pts`) and `pressure`, on `drag` and `dragend`, always written
-  as floats; a `command`'s `times` when above 1. In a 0.10 session leave
-  them unset, and send no `move` (HOST.md §5).
+  as floats; a `command`'s `times` when above 1.
+- **What 0.12 adds** is flat on `Event` (SPEC §9.1, §9.8, §9.11):
+  `translation`, `velocity`, `origin` and `offset`, each a `Vec2`, and
+  `to`; with the kinds `wheelend`, `coastend` and `heading`. Each is
+  written only for the kinds that carry it. `encode_event` writes the
+  latest version; **`encode_event_in`** writes an event as a session of a
+  version hears it: before 0.12 without those fields, and with a gesture's
+  turn as `angle`. Send none of the new kinds there (HOST.md §5).
 
 Nothing written is compressed: a host never compresses (SPEC §3.3).
 
@@ -143,13 +147,14 @@ drop wheels along an axis the surface's document scrolls. Otherwise
 pass the wheel on. The surface placement and the document's `scroll`
 value supply the information for the decision (SDK.md §4.5, SPEC §5.3).
 
-A relay that answers a pane's program in 0.10 while its terminal speaks
-0.11 passes the terminal's events on as they come. It keeps each hop's
+A relay that answers a pane's program in 0.11 while its terminal speaks
+0.12 passes the terminal's events on, naming a gesture's `rotation`
+`angle`. It keeps each hop's
 pacing apart (SPEC §15): it passes `pace`, the events and the answers on,
 and turns each answer's `ack` into the count of what that terminal sent,
 reading it with `hotty::ack_of` and setting it with `hotty::with_ack`
 (`hotty::Acks` keeps a program's side of the counts). An event it passes
-to a program that is not paced, or whose session is 0.10, counts for the
+to a program that is not paced counts for the
 terminal as read once passed. A multiplexer also sends each
 pane's program its own `pointer` event, for input in that pane, before
 what the input made (SPEC §9).

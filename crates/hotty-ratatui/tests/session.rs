@@ -14,7 +14,6 @@ use ratatui::crossterm::event::{Event as Input, KeyCode};
 use ratatui::layout::Rect;
 use ratatui::widgets::Paragraph;
 
-const CAPS_010: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'0'];
 const CAPS_011: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'1'];
 
 struct Host {
@@ -25,7 +24,7 @@ struct Host {
 
 impl Host {
     fn start(native: bool) -> (Host, Session) {
-        Self::start_with_caps(native.then_some(CAPS_010))
+        Self::start_with_caps(native.then_some(CAPS_011))
     }
 
     fn start_with_caps(caps: Option<&'static [u8]>) -> (Host, Session) {
@@ -193,7 +192,7 @@ fn menu_events_reach_the_program_in_both_versions() {
         h: 1,
     };
     for (caps, event_kind, button, c, r) in [
-        (CAPS_010, kind::CONTEXT_MENU, None, None, None),
+        (CAPS_011, kind::CONTEXT_MENU, None, None, None),
         (CAPS_011, kind::CONTEXT_MENU, None, Some(4), Some(3)),
         (
             CAPS_011,

@@ -4,11 +4,10 @@ use hotty::link::Link;
 use hotty::session::{Mode, Rect, Session, SessionMessage, Want};
 use hotty::{Control, encode_plain};
 
-const CAPS_010: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'0'];
 const CAPS_011: &[u8] = &[0x81, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'1'];
-// {"v": "0.10", "limits": {"surfaces": 2}}
+// {"v": "0.11", "limits": {"surfaces": 2}}
 const CAPS_LIMIT_2: &[u8] = &[
-    0x82, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'0', 0xa6, b'l', b'i', b'm', b'i', b't', b's', 0x81,
+    0x82, 0xa1, b'v', 0xa4, b'0', b'.', b'1', b'1', 0xa6, b'l', b'i', b'm', b'i', b't', b's', 0x81,
     0xa8, b's', b'u', b'r', b'f', b'a', b'c', b'e', b's', 0x02,
 ];
 
@@ -36,7 +35,7 @@ fn native_with(caps: &[u8]) -> (Session, Link) {
 }
 
 fn native() -> (Session, Link) {
-    native_with(CAPS_010)
+    native_with(CAPS_011)
 }
 
 fn want(name: &str, x: i32, y: i32) -> Want<'static> {
@@ -476,16 +475,6 @@ fn a_flush_answers_what_the_program_read_in_0_11() {
         controls(&s.flush(&mut link, 15)),
         ["a=place:s=a:c=10:r=3:C=1:ack=2"]
     );
-}
-
-#[test]
-fn a_flush_stamps_nothing_in_0_10() {
-    let (mut s, mut link) = native();
-    let mut w = want("a", 0, 0);
-    w.pace = true;
-    s.layout([w]);
-    let out = s.flush(&mut link, 10);
-    assert!(!out.contains("ack="), "{out:?}");
 }
 
 #[test]
