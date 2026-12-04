@@ -111,7 +111,7 @@ split.feed(&program_output, &mut |o| match o {
   as floats; a `command`'s `times` when above 1.
 - **What 0.12 adds** is flat on `Event` (SPEC §9.1, §9.8, §9.11):
   `translation`, `velocity`, `origin` and `offset`, each a `Vec2`, and
-  `to`; with the kinds `wheelend`, `coastend` and `heading`. Each is
+  `to`; with the kinds `wheelend`, `coastcancel` and `aim`. Each is
   written only for the kinds that carry it. `encode_event` writes the
   latest version; **`encode_event_in`** writes an event as a session of a
   version hears it: before 0.12 without those fields, and with a gesture's

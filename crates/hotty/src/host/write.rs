@@ -463,8 +463,8 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                 ],
             );
         }
-        kind::HEADING => fields(&mut w, vec![Some(to_field(&e.to)?)]),
-        kind::COAST_END => fields(
+        kind::AIM => fields(&mut w, vec![Some(to_field(&e.to)?)]),
+        kind::COAST_CANCEL => fields(
             &mut w,
             vec![Some(pair_field("translation", e.translation)?)],
         ),

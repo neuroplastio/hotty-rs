@@ -1661,7 +1661,7 @@ fn what_local_feedback_adds_reads_back() {
     );
     let e = event_of(encode_event(&Event {
         to: "down".into(),
-        ..ev(kind::HEADING, Some("s"), "sheet")
+        ..ev(kind::AIM, Some("s"), "sheet")
     }));
     assert_eq!(e.to, "down");
     let e = event_of(encode_event(&Event {

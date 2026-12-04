@@ -204,9 +204,9 @@ pub mod kind {
     pub const WHEEL: &str = "wheel";
     /// While an element with a `data-release` is dragged, where a release
     /// would settle it changed (SPEC §9.11).
-    pub const HEADING: &str = "heading";
+    pub const AIM: &str = "aim";
     /// A coast cut short (SPEC §9.11).
-    pub const COAST_END: &str = "coastend";
+    pub const COAST_CANCEL: &str = "coastcancel";
     /// The wheel moving an element with `data-wheel="move"` came to rest
     /// and the host settled it (SPEC §9.11).
     pub const WHEEL_END: &str = "wheelend";
@@ -242,8 +242,8 @@ pub mod kind {
         GESTURE,
         GESTURE_END,
         WHEEL,
-        HEADING,
-        COAST_END,
+        AIM,
+        COAST_CANCEL,
         WHEEL_END,
         COMMAND,
         CAPS,
@@ -267,9 +267,9 @@ pub mod feature {
     /// It shows a drag, a gesture and a wheel locally while the program
     /// answers, and settles a release by the element's `data-release` (SPEC
     /// §9.11).
-    pub const RELEASE: &str = "release";
+    pub const FEEDBACK: &str = "feedback";
     /// Every feature this SDK knows.
-    pub const ALL: [&str; 6] = [PASSTHROUGH, HOVER, COUNT, MENU, BACKDROP, RELEASE];
+    pub const ALL: [&str; 6] = [PASSTHROUGH, HOVER, COUNT, MENU, BACKDROP, FEEDBACK];
 }
 
 /// The error codes a host replies (SPEC §3.6).

@@ -185,7 +185,7 @@ impl Message {
             crate::kind::DRAG_END
                 | crate::kind::GESTURE_END
                 | crate::kind::WHEEL_END
-                | crate::kind::COAST_END
+                | crate::kind::COAST_CANCEL
         ) {
             e.translation = pair("translation");
         }
@@ -194,7 +194,7 @@ impl Message {
             crate::kind::DRAG_END
                 | crate::kind::GESTURE_END
                 | crate::kind::WHEEL_END
-                | crate::kind::HEADING
+                | crate::kind::AIM
         ) {
             e.to = str_of("to").unwrap_or_default();
         }
@@ -535,7 +535,7 @@ pub struct Event {
     /// `translation`: how far, across and down, in CSS pixels: on a
     /// `dragend` the pointer's from the press (SPEC §9.1), on a
     /// `gestureend` the centre's from the start (§9.8), on a `wheelend`
-    /// the wheel's moves and on a `coastend` where the coast stopped
+    /// the wheel's moves and on a `coastcancel` where the coast stopped
     /// (§9.11).
     pub translation: Option<Vec2>,
     /// `velocity`: how fast the pointer moved when it was let go, in CSS
@@ -550,7 +550,7 @@ pub struct Event {
     /// (SPEC §9.11).
     pub offset: Option<Vec2>,
     /// `to`: where a release settles, on a `dragend`, a `gestureend` or a
-    /// `wheelend`, or where a drag is heading, on a `heading`, as the
+    /// `wheelend`, or where a drag aims, on an `aim`, as the
     /// document wrote it (SPEC §9.11); empty when absent.
     pub to: String,
     /// The event as it came: an event of a kind this SDK does not know has its detail in the payload.
@@ -1097,8 +1097,8 @@ mod body {
                 ("pointer", Str),
             ]),
             "gesture" | "gestureend" => &GESTURE,
-            crate::kind::HEADING => &Map(&[("to", Str)]),
-            "coastend" => &Map(&[("translation", PAIR)]),
+            crate::kind::AIM => &Map(&[("to", Str)]),
+            crate::kind::COAST_CANCEL => &Map(&[("translation", PAIR)]),
             "wheelend" => &Map(&[("translation", PAIR), ("to", Str)]),
             "wheel" => &Map(&[
                 ("dx", Float),

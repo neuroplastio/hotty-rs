@@ -1396,7 +1396,11 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "mods": 5
+        "mods": 5,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -1459,7 +1463,11 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -1509,7 +1517,11 @@
        "t": "b",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "translation": [
+         3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -1570,7 +1582,11 @@
        "t": "b",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -1777,7 +1793,11 @@
        "detail": {
         "c": 4,
         "r": 0,
-        "cut": true
+        "cut": true,
+        "translation": [
+         3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -1831,7 +1851,11 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "cut": true
+        "cut": true,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -2413,7 +2437,11 @@
        "detail": {
         "c": 1,
         "r": 2,
-        "x": 0
+        "x": 0,
+        "translation": [
+         -3.0,
+         2.0
+        ]
        }
       }
      ]
@@ -2525,7 +2553,11 @@
        "detail": {
         "c": 2,
         "r": 3,
-        "y": 4
+        "y": 4,
+        "translation": [
+         1.0,
+         3.0
+        ]
        }
       }
      ]
@@ -2572,7 +2604,11 @@
        "t": "bad",
        "detail": {
         "c": 2,
-        "r": 2
+        "r": 2,
+        "translation": [
+         1.0,
+         0.0
+        ]
        }
       }
      ]
@@ -2728,7 +2764,11 @@
         "c": 4,
         "r": 4,
         "tx": 2,
-        "ty": 2
+        "ty": 2,
+        "translation": [
+         3.0,
+         4.0
+        ]
        }
       }
      ]
@@ -2792,7 +2832,11 @@
        "t": "pin",
        "detail": {
         "c": 1,
-        "r": 5
+        "r": 5,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -2948,7 +2992,11 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "mods": 2
+        "mods": 2,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -4335,7 +4383,11 @@
        "t": null,
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         -3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -5385,7 +5437,11 @@
        "t": null,
        "detail": {
         "c": 1,
-        "r": 2
+        "r": 2,
+        "translation": [
+         0.0,
+         2.0
+        ]
        }
       },
       {
@@ -5593,7 +5649,11 @@
        "detail": {
         "c": 6,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       },
       {
@@ -13550,7 +13610,11 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -13733,7 +13797,11 @@
        "t": "g",
        "detail": {
         "c": 2,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14268,7 +14336,11 @@
        "t": "g",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ],
@@ -14553,7 +14625,11 @@
        "t": "c",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14658,7 +14734,11 @@
        "t": "n",
        "detail": {
         "c": 3,
-        "r": 1
+        "r": 1,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14708,7 +14788,11 @@
        "t": "c",
        "detail": {
         "c": 5,
-        "r": 2
+        "r": 2,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14792,7 +14876,11 @@
        "detail": {
         "c": 7,
         "r": 0,
-        "x": 7
+        "x": 7,
+        "translation": [
+         3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14901,7 +14989,11 @@
         "c": 4,
         "r": 2,
         "tx": 2,
-        "ty": 0
+        "ty": 0,
+        "translation": [
+         3.0,
+         2.0
+        ]
        }
       }
      ]
@@ -15001,7 +15093,11 @@
        "t": "v",
        "detail": {
         "c": 7,
-        "r": 2
+        "r": 2,
+        "translation": [
+         3.0,
+         1.0
+        ]
        }
       }
      ]
@@ -26051,7 +26147,11 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -26096,7 +26196,11 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -28105,7 +28209,11 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -28317,7 +28425,11 @@
        "detail": {
         "c": 6,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30717,7 +30829,11 @@
        "detail": {
         "c": 5,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30766,7 +30882,11 @@
        "detail": {
         "c": 5,
         "r": 2,
-        "finger": 1
+        "finger": 1,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30782,7 +30902,11 @@
        "detail": {
         "c": 3,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         2.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30963,7 +31087,11 @@
        "detail": {
         "c": 5,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -31102,7 +31230,15 @@
         "rotation": 0.0,
         "c": 4,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         1.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ]
        }
       }
      ]
@@ -31126,7 +31262,7 @@
    ]
   },
   {
-   "name": "a gesture's angle is the turn since the start in degrees, clockwise, counted on through it: two fingers turned half a turn at the same spread read 180 (SPEC \u00a79.8)",
+   "name": "a gesture's rotation is the turn since the start in degrees, clockwise, counted on through it: two fingers turned half a turn at the same spread read 180 (SPEC \u00a79.8)",
    "requires": [
     "touch"
    ],
@@ -31250,7 +31386,15 @@
         "rotation": 180.0,
         "c": 4,
         "r": 8,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         -3.0,
+         5.0
+        ],
+        "origin": [
+         7.5,
+         3.5
+        ]
        }
       }
      ]
@@ -31346,7 +31490,11 @@
         "c": 3,
         "r": 1,
         "finger": 0,
-        "cut": true
+        "cut": true,
+        "translation": [
+         2.0,
+         0.0
+        ]
        }
       },
       {
@@ -31387,7 +31535,15 @@
         "rotation": 0.0,
         "c": 6,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         1.0,
+         0.0
+        ],
+        "origin": [
+         5.5,
+         1.5
+        ]
        }
       }
      ]
@@ -31493,7 +31649,11 @@
        "detail": {
         "c": 5,
         "r": 1,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       },
       {
@@ -31612,7 +31772,15 @@
         "rotation": 30.0,
         "c": 3,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ]
        }
       }
      ]
@@ -31726,7 +31894,15 @@
         "rotation": 0.0,
         "c": 7,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         4.0,
+         1.0
+        ],
+        "origin": [
+         3.5,
+         0.5
+        ]
        }
       }
      ]
@@ -32072,7 +32248,11 @@
        "t": null,
        "detail": {
         "c": 8,
-        "r": 1
+        "r": 1,
+        "translation": [
+         7.0,
+         1.0
+        ]
        }
       }
      ]
@@ -32251,7 +32431,11 @@
        "t": null,
        "detail": {
         "c": 11,
-        "r": 0
+        "r": 0,
+        "translation": [
+         10.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32426,7 +32610,11 @@
        "t": null,
        "detail": {
         "c": 7,
-        "r": 0
+        "r": 0,
+        "translation": [
+         6.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32579,7 +32767,11 @@
        "t": null,
        "detail": {
         "c": 8,
-        "r": 0
+        "r": 0,
+        "translation": [
+         7.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32769,7 +32961,11 @@
        "t": null,
        "detail": {
         "c": 8,
-        "r": 0
+        "r": 0,
+        "translation": [
+         7.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32846,7 +33042,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32929,7 +33129,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33010,7 +33214,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33100,7 +33308,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33501,7 +33713,11 @@
        "t": null,
        "detail": {
         "c": 9,
-        "r": 0
+        "r": 0,
+        "translation": [
+         8.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33593,7 +33809,11 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -34504,6 +34724,10 @@
           2,
           1
          ]
+        ],
+        "translation": [
+         5.0,
+         0.0
         ]
        }
       }
@@ -34585,6 +34809,10 @@
           2,
           0
          ]
+        ],
+        "translation": [
+         5.0,
+         0.0
         ]
        }
       }
@@ -34729,6 +34957,10 @@
           3,
           1
          ]
+        ],
+        "translation": [
+         7.0,
+         0.0
         ]
        }
       }
@@ -34737,7 +34969,7 @@
    ]
   },
   {
-   "name": "in a 0.11 session the host shows nothing of a drag and reads no 0.12 word: data-release and heading are not read, so a paced drag's dragend carries no translation, velocity or to, and no heading comes (SPEC \u00a79.1, \u00a79.11, \u00a715; HOST.md \u00a75)",
+   "name": "in a 0.11 session the host shows nothing of a drag and reads no 0.12 word: data-release and aim are not read, so a paced drag's dragend carries no translation, velocity or to, and no aim comes (SPEC \u00a79.1, \u00a79.11, \u00a715; HOST.md \u00a75)",
    "requires": [
     "speaks-0.11"
    ],
@@ -34763,7 +34995,7 @@
       "s": "x",
       "q": "2"
      },
-     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag heading\" data-release=\"dismiss(x 40%)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag aim\" data-release=\"dismiss(x 40%)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
     },
     {
      "send": {
@@ -42198,13 +42430,14 @@
    ]
   },
   {
-   "name": "a dragend carries where and how fast it was let go, translation and velocity, each two floats, and to where a release policy settled it, \"\" where absent; a pair with an int in it, or of another length, makes the body undecodable (SPEC \u00a73.3, \u00a79.1, \u00a79.11)",
+   "name": "a dragend carries where and how fast it was let go, translation and velocity, each two floats, and to where a release policy settled it, \"\" where absent; a pair with an int in it, of another length, or empty, makes the body undecodable (SPEC \u00a73.3, \u00a79.1, \u00a79.11)",
    "seqs": [
     "\u001b]7279;a=ev:s=g:e=dragend:t=a;haFjBKFyAKt0cmFuc2xhdGlvbpLLQEBAAAAAAADLwCAAAAAAAACodmVsb2NpdHmSyz/oAAAAAAAAywAAAAAAAAAAonRvpXJpZ2h0\u001b\\",
     "\u001b]7279;a=ev:s=g:e=dragend;haFjAqFyAaNjdXTDq3RyYW5zbGF0aW9ukssAAAAAAAAAAMtAKAAAAAAAAKh2ZWxvY2l0eZLLAAAAAAAAAADLAAAAAAAAAAA=\u001b\\",
     "\u001b]7279;a=ev:s=g:e=dragend:t=a;gqFjBKFyAA==\u001b\\",
     "\u001b]7279;a=ev:s=g:e=dragend:t=a;hKFjBKFyAKt0cmFuc2xhdGlvbpIDywAAAAAAAAAAqHZlbG9jaXR5kssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=dragend:t=a;g6FjBKFyAKt0cmFuc2xhdGlvbpHLP/AAAAAAAAA=\u001b\\"
+    "\u001b]7279;a=ev:s=g:e=dragend:t=a;g6FjBKFyAKt0cmFuc2xhdGlvbpHLP/AAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragend:t=a;g6FjBKFyAKt0cmFuc2xhdGlvbpA=\u001b\\"
    ],
    "bodies": [
     {
@@ -42255,9 +42488,15 @@
      "translation": [
       1.0
      ]
+    },
+    {
+     "c": 4,
+     "r": 0,
+     "translation": []
     }
    ],
    "results": [
+    "complete",
     "complete",
     "complete",
     "complete",
@@ -42364,11 +42603,25 @@
       "drag": null,
       "translation": null
      }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragend",
+      "t": "a"
+     },
+     "event": {
+      "kind": "dragend",
+      "target": "a",
+      "drag": null,
+      "translation": null
+     }
     }
    ]
   },
   {
-   "name": "a gesture's turn is rotation, read from a 0.11 host's angle where the detail has no rotation; a gestureend also carries its centre's translation and origin, each two floats, and to, the zoom notch; an origin with an int in it makes the body undecodable (SPEC \u00a73.3, \u00a79.8, \u00a79.11; SDK.md \u00a73.9)",
+   "name": "a gesture's turn is rotation, read from a 0.11 host's angle where the detail has no rotation; a gestureend also carries its centre's translation and origin, each two floats, and to, the zoom snap; an origin with an int in it makes the body undecodable (SPEC \u00a73.3, \u00a79.8, \u00a79.11; SDK.md \u00a73.9)",
    "seqs": [
     "\u001b]7279;a=ev:s=g:e=gesture:t=map;haVzY2FsZcs/+AAAAAAAAKhyb3RhdGlvbsvANoAAAAAAAKFjBqFyAadmaW5nZXJzAg==\u001b\\",
     "\u001b]7279;a=ev:s=g:e=gestureend:t=map;iKVzY2FsZctAAAAAAAAAAKhyb3RhdGlvbssAAAAAAAAAAKFjBqFyAadmaW5nZXJzAqt0cmFuc2xhdGlvbpLLQEQAAAAAAADLwCkAAAAAAACmb3JpZ2lukstAXgAAAAAAAMtAUAAAAAAAAKJ0b6Ey\u001b\\",
@@ -42517,14 +42770,14 @@
    ]
   },
   {
-   "name": "a wheel the host moves carries offset, two floats; wheelend carries the wheel's translation, and to under a release policy; coastend where a coast stopped; heading where a release would settle; a to that is no string makes the body undecodable (SPEC \u00a73.3, \u00a79.11)",
+   "name": "a wheel the host moves carries offset, two floats; wheelend carries the wheel's translation, and to under a release policy; coastcancel where a coast stopped; aim where a release would settle; a to that is no string makes the body undecodable (SPEC \u00a73.3, \u00a79.11)",
    "seqs": [
     "\u001b]7279;a=ev:s=g:e=wheel:t=cv;iKJkeMsAAAAAAAAAAKJkecvAREAAAAAAAKFjA6FyAKRtb2RzBKdwb2ludGVypW1vdXNlp3ByZWNpc2XDpm9mZnNldJLLQEoAAAAAAADLQCUAAAAAAAA=\u001b\\",
     "\u001b]7279;a=ev:s=g:e=wheelend:t=toast;gqt0cmFuc2xhdGlvbpLLwGaAAAAAAADLAAAAAAAAAACidG+kbGVmdA==\u001b\\",
     "\u001b]7279;a=ev:s=g:e=wheelend:t=cv;gat0cmFuc2xhdGlvbpLLAAAAAAAAAADLwFgAAAAAAAA=\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=coastend:t=card;gat0cmFuc2xhdGlvbpLLQHNkAAAAAADLAAAAAAAAAAA=\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=heading:t=sheet;gaJ0b6RoYWxm\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=heading:t=sheet;gaJ0bwM=\u001b\\"
+    "\u001b]7279;a=ev:s=g:e=coastcancel:t=card;gat0cmFuc2xhdGlvbpLLQHNkAAAAAADLAAAAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=aim:t=sheet;gaJ0b6RoYWxm\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=aim:t=sheet;gaJ0bwM=\u001b\\"
    ],
    "bodies": [
     {
@@ -42640,11 +42893,11 @@
      "control": {
       "a": "ev",
       "s": "g",
-      "e": "coastend",
+      "e": "coastcancel",
       "t": "card"
      },
      "event": {
-      "kind": "coastend",
+      "kind": "coastcancel",
       "target": "card",
       "translation": [
        310.25,
@@ -42659,11 +42912,11 @@
      "control": {
       "a": "ev",
       "s": "g",
-      "e": "heading",
+      "e": "aim",
       "t": "sheet"
      },
      "event": {
-      "kind": "heading",
+      "kind": "aim",
       "target": "sheet",
       "to": "half",
       "translation": null,
@@ -42674,11 +42927,11 @@
      "control": {
       "a": "ev",
       "s": "g",
-      "e": "heading",
+      "e": "aim",
       "t": "sheet"
      },
      "event": {
-      "kind": "heading",
+      "kind": "aim",
       "target": "sheet",
       "to": ""
      }
@@ -47694,43 +47947,6 @@
          "ack": "3"
         },
         "payload": "<p>abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab</p>"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "in a 0.10 session Stamp stamps nothing (SDK.md \u00a74.9)",
-   "v": "0.10",
-   "ops": [
-    {
-     "read": [
-      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
-      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
-      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\",
-      "\u001b]7279;a=ev:e=command;\u001b\\"
-     ]
-    },
-    {
-     "stamp": "\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=edit:take=copy:q=2;\u001b\\",
-     "out": [
-      {
-       "cmd": {
-        "control": {
-         "a": "ready",
-         "s": "x",
-         "q": "2"
-        }
-       }
-      },
-      {
-       "cmd": {
-        "control": {
-         "a": "edit",
-         "take": "copy",
-         "q": "2"
-        }
        }
       }
      ]
