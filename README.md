@@ -25,6 +25,12 @@ on and stamps every command it sends with `ack`, and the `Session` adds
 needs no code to answer. `Terminal::ready` sends those `ready`s for a
 program on the `Terminal` alone.
 
+On a paced surface, a host with the feature `feedback`
+(`hotty::feature::FEEDBACK`) shows drags, gestures and the wheel itself
+until the program answers
+([SPEC §9.11](https://github.com/neuroplastio/hotty/blob/main/SPEC.md);
+[Local feedback](docs/quickstart.md#local-feedback)).
+
 | crate | what it is | SDK.md |
 | --- | --- | --- |
 | `hotty` | the wire layer: builders, `encode`, `Decoder`, `Scanner`, `Detector`, replies, events and capabilities, keys and keymaps; a `Field` edited as a host edits one; `Link`, `Session` and `Terminal`; and `host`, what a host or a relay reads and writes | §3, §4.1, §4.3, §4.6 |

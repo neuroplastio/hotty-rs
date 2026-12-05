@@ -142,7 +142,7 @@ Use `Reader::Multiline` for a multiline field (SDK.md §3.10, §4.6).
 | `.whole(rect)` | the whole surface, where it reaches past the area it renders into: a surface scrolled partly out of view |
 | `.keep(true)` | hide it, rather than delete it, when a frame doesn't render it |
 | `.press(true)`, `.fit(true)`, `.hover(true)` | ask for `press`, `fit` and `hover` events |
-| `.pace(true)` | its frequent events paced by the program's answers (SPEC §9.10); the session answers as the program reads and polls |
+| `.pace(true)` | its frequent events paced by the program's answers (SPEC §9.10); the session answers as the program reads and polls. A host then shows its drags itself ([local feedback](quickstart.md#local-feedback)) |
 | `.scroll(axes)` | let the host scroll the document itself: `hotty::SCROLL_VERTICAL`, `SCROLL_HORIZONTAL` |
 | `.z(n)` | above or below the surfaces it overlaps |
 

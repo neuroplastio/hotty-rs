@@ -850,9 +850,9 @@ pub struct Caps {
 }
 
 impl Caps {
-    /// Whether the host has an optional feature (SPEC §4): `passthrough`,
-    /// `hover`, `count`, `menu` or `backdrop`. Everything else a 0.11 host
-    /// does.
+    /// Whether the host has an optional feature (SPEC §4), one of
+    /// [`feature`](crate::feature)'s names. Everything else a host of the
+    /// session's version does.
     pub fn has(&self, feature: &str) -> bool {
         self.features
             .as_deref()

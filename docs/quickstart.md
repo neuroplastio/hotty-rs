@@ -190,6 +190,30 @@ when nothing else went; a program on the `Terminal` alone calls
 `Terminal::ready` once it has handled what it read (SPEC §9.10, SDK.md
 §4.9). A paced surface that is never answered holds its drags.
 
+## Local feedback
+
+A host with `caps.has(hotty::feature::FEEDBACK)` moves some things itself on
+a paced surface of a 0.12 session, and holds them until the program's answer
+([SPEC §9.11](https://github.com/neuroplastio/hotty/blob/main/SPEC.md)). The
+document asks for it:
+
+| in the document | the host itself |
+| --- | --- |
+| `data-on="drag"`, `gesture`, `data-wheel="move"` | moves the element as it is dragged, pinched or scrolled |
+| `data-release` | settles or coasts it when it is let go |
+| `data-zoom` | bounds and snaps its scale |
+| `data-ink` | draws the stroke under the pointer |
+| `data-view-margin` | sends `view` ahead of what comes into sight, and while it moves |
+
+CSS styles what moves with the `--hotty-*` properties the host writes, and
+with its `data-hotty-moving` and `aria-busy` attributes. The program hears
+where things ended up in `event.translation`, `velocity`, `origin` and `to`,
+and a `wheel` over a moved element has `event.offset`. It also hears
+`kind::AIM`, `kind::COAST_CANCEL` and `kind::WHEEL_END`. Answer each round
+with the document as it should be: the answer is what ends the hold. A host
+without the feature sends the same drags and wheels and moves nothing, so
+the program still works, a round trip behind the hand.
+
 ## Next
 
 - [hotty in a ratatui program](ratatui.md): surfaces as widgets in a
