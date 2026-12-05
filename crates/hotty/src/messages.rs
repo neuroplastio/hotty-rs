@@ -545,7 +545,7 @@ pub struct Event {
     /// `gesturestart`, in CSS pixels from the top left of the element's
     /// border box as the document lays it out (SPEC §9.8).
     pub origin: Option<Vec2>,
-    /// `offset`: a `wheel`'s over an element with `data-wheel="move"`,
+    /// `offset`: a `wheel`'s over an element with `data-wheel`,
     /// the pointer in CSS pixels from the top left of its border box
     /// (SPEC §9.11).
     pub offset: Option<Vec2>,
