@@ -44309,7 +44309,16 @@
     },
     {
      "pointer": "down",
-     "events": []
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      }
+     ]
     },
     {
      "pointer": "up",
@@ -44540,7 +44549,16 @@
     },
     {
      "pointer": "down",
-     "events": []
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      }
+     ]
     },
     {
      "pointer": "up",
@@ -44782,6 +44800,14 @@
     {
      "pointer": "down",
      "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
       {
        "e": "dragstart",
        "s": "x",
