@@ -117,6 +117,35 @@ fn build(name: &str, a: &Value, o: &Value, q_first: bool) -> String {
             d = d.scroll(u(&o["scroll"]));
             cmd(d.into())
         }
+        "source" => cmd(source(
+            s(a, "surface"),
+            s(a, "stage"),
+            u(&a["cols"]),
+            u(&a["rows"]),
+            s(a, "html"),
+        )),
+        "cells" => cmd(cells(s(a, "surface"))),
+        "motion" => {
+            let p = &a["plan"];
+            let plan = MotionPlan {
+                rev: u(&p["rev"]),
+                views: p["views"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|v| MotionView {
+                        id: s(v, "id").into(),
+                        src: s(v, "src").into(),
+                        r: v["r"]
+                            .as_array()
+                            .map(|r| std::array::from_fn(|i| r[i].as_f64().unwrap())),
+                        ..Default::default()
+                    })
+                    .collect(),
+                ..Default::default()
+            };
+            cmd(motion(s(a, "surface"), u(&a["cols"]), u(&a["rows"]), &plan))
+        }
         "place" => cmd(place(s(a, "surface"), &placement(&a["placement"]))),
         "place_at" => cmd(place_at(
             s(a, "surface"),

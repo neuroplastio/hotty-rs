@@ -468,6 +468,27 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
             &mut w,
             vec![Some(pair_field("translation", e.translation)?)],
         ),
+        kind::MOTION | kind::CAMERA if version_at_least(version, (0, 13)) => {
+            let commit = e.kind == kind::MOTION;
+            fields(
+                &mut w,
+                vec![
+                    int_field("rev", e.rev),
+                    e.camera
+                        .and_then(|v| some("camera", move |w| floats(w, &v))),
+                    if commit {
+                        pair_field("travel", e.travel)
+                    } else {
+                        None
+                    },
+                    if commit {
+                        str_field("drop", &e.drop)
+                    } else {
+                        None
+                    },
+                ],
+            )
+        }
         kind::WHEEL_END => fields(
             &mut w,
             vec![

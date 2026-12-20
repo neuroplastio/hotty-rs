@@ -7,10 +7,10 @@ them. It follows the hotty repository's SDK.md: the same two layers, names
 and defaults as the other SDKs, and every SDK section of the conformance
 vectors.
 
-It speaks hotty 0.12, and 0.11 too (`hotty::VERSIONS`, SPEC §15): a host's
+It speaks hotty 0.11 through 0.13 (`hotty::VERSIONS`, SPEC §15): a host's
 replies and events carry msgpack bodies (SPEC §3.3), its query lists the
-versions it speaks (`a=q:n=1:v=0.11,0.12`, SPEC §4), and keys are named as
-myelin key names 0.1 names them (SPEC §10.4). A host that answers in either
+versions it speaks (`a=q:n=1:v=0.11,0.12,0.13`, SPEC §4), and keys are named as
+myelin key names 0.1 names them (SPEC §10.4). A host that answers in any of these
 is a host to it, and the capabilities' `v` (`Caps::v`) says which one the
 program met. A 0.11 host shows nothing of a drag itself, calls a gesture's
 turn `angle` (read as `rotation`) and sends none of 0.12's events and
@@ -31,12 +31,22 @@ until the program answers
 ([SPEC §9.11](https://github.com/neuroplastio/hotty/blob/main/SPEC.md);
 [Local feedback](docs/quickstart.md#local-feedback)).
 
+On a 0.13 host advertising `feature::MOTION`, define the stage with
+`doc`, retain its documents with `source`, then send `motion` with a
+`MotionPlan`. Reuse a `MotionView` id across poses to move it. When the
+host also advertises `feature::CELLS`, declare a grid with `cells` and
+place it with `place_at`. Name that grid in the live view and leave
+`r` empty. VT output keeps updating the grid during a transition.
+Use `Event::rev` to discard stale motion and camera events. A motion
+event commits the action named by `target`. Confirm it in the next
+plan's `ack`. See [SPEC §5.6 and §9.12](https://github.com/neuroplastio/hotty/blob/main/SPEC.md).
+
 | crate | what it is | SDK.md |
 | --- | --- | --- |
 | `hotty` | the wire layer: builders, `encode`, `Decoder`, `Scanner`, `Detector`, replies, events and capabilities, keys and keymaps; a `Field` edited as a host edits one; `Link`, `Session` and `Terminal`; and `host`, what a host or a relay reads and writes | §3, §4.1, §4.3, §4.6 |
 | `hotty-ratatui` | hotty for a [ratatui](https://ratatui.rs) program: a `Surface` widget, a session that reads the terminal and hands back crossterm's events, a backend | §4.3 |
 
-0.12.x speaks hotty 0.12 and 0.11; the patch number is this repository's own.
+0.13.x speaks hotty 0.11 through 0.13. The patch number is this repository's own.
 
 ## Install
 

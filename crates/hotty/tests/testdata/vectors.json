@@ -1,6 +1,6 @@
 {
- "version": "0.12",
- "protocol": "SPEC.md version 0.12",
+ "version": "0.13",
+ "protocol": "SPEC.md version 0.13",
  "vectors": [
   {
    "name": "a=q answers ok and echoes n",
@@ -9,7 +9,7 @@
      "send": {
       "a": "q",
       "n": "7",
-      "v": "0.12"
+      "v": "0.13"
      },
      "reply": {
       "a": "ok",
@@ -26,14 +26,14 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.12,99.0"
+      "v": "0.13,99.0"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.12"
+       "v": "0.13"
       }
      }
     },
@@ -41,14 +41,14 @@
      "send": {
       "a": "q",
       "n": "2",
-      "v": "99.0,0.12"
+      "v": "99.0,0.13"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "2",
       "body": {
-       "v": "0.12"
+       "v": "0.13"
       }
      }
     },
@@ -56,14 +56,14 @@
      "send": {
       "a": "q",
       "n": "3",
-      "v": "0.11,0.12"
+      "v": "0.11,0.12,0.13"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "3",
       "body": {
-       "v": "0.12"
+       "v": "0.13"
       }
      }
     },
@@ -71,21 +71,21 @@
      "send": {
       "a": "q",
       "n": "4",
-      "v": "0.12,0.11"
+      "v": "0.13,0.12,0.11"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "4",
       "body": {
-       "v": "0.12"
+       "v": "0.13"
       }
      }
     }
    ]
   },
   {
-   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: a 0.10 program meets a 0.12 host so, and versions compare as numbers, so 0.1 is not 0.10, 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
+   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: a 0.10 program meets a 0.13 host so, and versions compare as numbers, so 0.1 is not 0.10, 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
    "steps": [
     {
      "send": {
@@ -272,7 +272,7 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.12"
+      "v": "0.13"
      },
      "reply": {
       "a": "ok",
@@ -317,7 +317,7 @@
      "send": {
       "a": "q",
       "n": "5",
-      "v": "0.12",
+      "v": "0.13",
       "late": "1"
      },
      "reply": {
@@ -30349,14 +30349,14 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.12"
+      "v": "0.13"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.12"
+       "v": "0.13"
       }
      }
     },
@@ -30477,14 +30477,14 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.12"
+      "v": "0.13"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.12"
+       "v": "0.13"
       }
      }
     },
@@ -35100,14 +35100,14 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.12"
+      "v": "0.13"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.12"
+       "v": "0.13"
       }
      }
     },
@@ -43119,6 +43119,1744 @@
      ]
     }
    ]
+  },
+  {
+   "name": "in a root scaled by 2, --hotty-translate-x/-y is the pointer's travel over the root's scale, so the element stays under the pointer, and dragend's translation is the travel as it was (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>html{transform:scale(2);transform-origin:0 0}body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=a data-on=\"drag\" style=\"left:0;top:0;width:calc(2.5*var(--hotty-cell-w));height:calc(0.5*var(--hotty-cell-h))\"></i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 2,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "9",
+      "ack": "3"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "var",
+        "t": "a",
+        "k": "left",
+        "v": "3"
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "delta",
+      "n": "9"
+     }
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "in a root scaled by 2, a gesture's --hotty-origin-x/-y and gestureend's origin are where the fingers were in the element's own CSS pixels, its --hotty-translate-x/-y the centre's travel over the root's scale, and gestureend's translation the travel as it was (SPEC \u00a79.8, \u00a79.11)",
+   "requires": [
+    "feedback",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>html{transform:scale(2);transform-origin:0 0}body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=g data-on=\"gesture\" style=\"touch-action:none;left:calc(1*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(5.5*var(--hotty-cell-h))\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "14",
+      "r": "12",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      8,
+      4
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      10,
+      6
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 7,
+        "r": 3,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 0.0,
+       "--hotty-translate-x": 0.5,
+       "--hotty-translate-y": 0.5,
+       "--hotty-origin-x": 2.75,
+       "--hotty-origin-y": 1.75
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      6
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      10
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -1.5,
+       "--hotty-translate-y": 2.5,
+       "--hotty-origin-x": 2.75,
+       "--hotty-origin-y": 1.75
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "rotation": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "rotation": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2,
+        "translation": [
+         -3.0,
+         5.0
+        ],
+        "origin": [
+         2.75,
+         1.75
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -1.5,
+       "--hotty-translate-y": 2.5,
+       "--hotty-origin-x": 2.75,
+       "--hotty-origin-y": 1.75
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      2
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -1.5,
+       "--hotty-translate-y": 2.5
+      }
+     }
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-rotate": null,
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null,
+       "--hotty-origin-x": null,
+       "--hotty-origin-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "in a root scaled by 2, a Ctrl wheel scales an element about the pointer: its offset and --hotty-origin-x/-y are the pointer in the element's own CSS pixels (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>html{transform:scale(2);transform-origin:0 0}body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=z1 data-on=\"wheel click\" data-wheel=\"move\" data-zoom=\"--zoom minimum-scale=0.5 maximum-scale=3 snap(1, 2, 8)\" style=\"left:calc(1*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">z1</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "4",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "z1"
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      -20
+     ],
+     "precise": true,
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "z1",
+       "detail": {
+        "dx": 0.0,
+        "dy": -20.0,
+        "c": 6,
+        "r": 1,
+        "mods": 4,
+        "pointer": "mouse",
+        "precise": true,
+        "offset": [
+         2.25,
+         0.75
+        ]
+       }
+      },
+      {
+       "e": "wheelend",
+       "s": "x",
+       "t": "z1",
+       "detail": {
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "to": "2"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "z1"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-origin-x": 2.25,
+       "--hotty-origin-y": 0.75,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "z1"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-origin-x": null,
+       "--hotty-origin-y": null,
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a motion stage retains sources, validates a plan before replacing the old one and rejects stale revisions (SPEC \u00a75.6)",
+   "requires": [
+    "motion"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h"
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "scene",
+      "n": "5"
+     },
+     "payload": "<p>fallback</p>",
+     "reply": {
+      "a": "ok",
+      "re": "doc",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "frame",
+      "c": "8",
+      "r": "2",
+      "source": "scene",
+      "n": "5"
+     },
+     "payload": "<p>Hi</p>",
+     "reply": {
+      "a": "ok",
+      "re": "doc",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 1,
+      "views": [
+       {
+        "id": "pane",
+        "r": [
+         0,
+         0,
+         80,
+         40
+        ],
+        "src": "frame"
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "place",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 1,
+      "views": [
+       {
+        "id": "pane",
+        "r": [
+         0,
+         0,
+         80,
+         40
+        ],
+        "src": "frame"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 2,
+      "views": [
+       {
+        "id": "pane",
+        "r": [
+         0,
+         0,
+         80,
+         40
+        ],
+        "src": "frame"
+       },
+       {
+        "id": "pane",
+        "r": [
+         0,
+         0,
+         80,
+         40
+        ],
+        "src": "frame"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 2,
+      "views": [
+       {
+        "id": "pane",
+        "r": [
+         0,
+         0,
+         80,
+         40
+        ],
+        "src": "missing"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 2,
+      "views": [
+       {
+        "id": "live",
+        "src": "frame",
+        "r": [
+         0.25,
+         1,
+         80,
+         40
+        ]
+       },
+       {
+        "id": "copy",
+        "src": "frame",
+        "r": [
+         10,
+         1,
+         20,
+         10
+        ],
+        "clip": [
+         10,
+         1,
+         5,
+         8
+        ]
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "place",
+      "n": "5"
+     }
+    }
+   ]
+  },
+  {
+   "name": "cells take their rectangle from a fixed cursor placement and cannot be bound twice or in a route (SPEC \u00a75.6)",
+   "requires": [
+    "cells"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h"
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "scene",
+      "n": "5"
+     },
+     "payload": "<p>fallback</p>",
+     "reply": {
+      "a": "ok",
+      "re": "doc",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "frame",
+      "c": "8",
+      "r": "2",
+      "source": "scene",
+      "n": "5"
+     },
+     "payload": "<p>Hi</p>",
+     "reply": {
+      "a": "ok",
+      "re": "doc",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "cells",
+      "s": "grid",
+      "n": "5"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "cells",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "grid",
+      "c": "8",
+      "r": "auto",
+      "C": "1",
+      "n": "5"
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "grid",
+      "c": "8",
+      "r": "2",
+      "C": "1",
+      "pace": "1",
+      "n": "5"
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "grid",
+      "c": "8",
+      "r": "2",
+      "C": "1",
+      "n": "5"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "place",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "cells",
+      "s": "grid",
+      "n": "5"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "cells",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 1,
+      "views": [
+       {
+        "id": "main",
+        "src": "frame",
+        "cells": "grid"
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "place",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 2,
+      "views": [
+       {
+        "id": "main",
+        "src": "frame",
+        "cells": "grid"
+       },
+       {
+        "id": "other",
+        "src": "frame",
+        "cells": "grid"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 2,
+      "views": [],
+      "routes": {
+       "go": {
+        "views": [
+         {
+          "id": "main",
+          "src": "frame",
+          "cells": "grid"
+         }
+        ]
+       }
+      }
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "hide",
+      "s": "grid",
+      "n": "5"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "hide",
+      "n": "5"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 2,
+      "views": [
+       {
+        "id": "main",
+        "src": "frame",
+        "cells": "grid"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "scene",
+      "c": "20",
+      "r": "6",
+      "C": "1",
+      "motion": "1",
+      "n": "5"
+     },
+     "body": {
+      "rev": 2,
+      "views": [
+       {
+        "id": "pane",
+        "r": [
+         0,
+         0,
+         80,
+         40
+        ],
+        "src": "frame"
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "place",
+      "n": "5"
+     }
+    }
+   ]
+  },
+  {
+   "name": "data-pan-gain=2 scales a precise pan and its reported displacement once, invalid gain leaves both alone (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-pan-gain=2 data-on=\"wheel click\" data-wheel=\"move hold\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(4*var(--hotty-cell-h))\">cv</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "10",
+      "r": "4",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "cv"
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      2
+     ],
+     "precise": true,
+     "rest": false,
+     "terminal": false,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 4.0,
+        "c": 3,
+        "r": 1,
+        "pointer": "mouse",
+        "precise": true,
+        "offset": [
+         3.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      3
+     ],
+     "precise": true,
+     "rest": false,
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": -10.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 6.0,
+        "c": 3,
+        "r": 1,
+        "pointer": "mouse",
+        "precise": true,
+        "offset": [
+         3.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": -10.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": -10.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     },
+     "events": [
+      {
+       "e": "wheelend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "translation": [
+         0.0,
+         -10.0
+        ],
+        "to": null
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "data-pan-gain=0 scales a precise pan and its reported displacement once, invalid gain leaves both alone (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-pan-gain=0 data-on=\"wheel click\" data-wheel=\"move hold\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(4*var(--hotty-cell-h))\">cv</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "10",
+      "r": "4",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "cv"
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      2
+     ],
+     "precise": true,
+     "rest": false,
+     "terminal": false,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "c": 3,
+        "r": 1,
+        "pointer": "mouse",
+        "precise": true,
+        "offset": [
+         3.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      3
+     ],
+     "precise": true,
+     "rest": false,
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": -5.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 3.0,
+        "c": 3,
+        "r": 1,
+        "pointer": "mouse",
+        "precise": true,
+        "offset": [
+         3.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": -5.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": -5.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     },
+     "events": [
+      {
+       "e": "wheelend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "translation": [
+         0.0,
+         -5.0
+        ],
+        "to": null
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "variable ink keeps the provisional stroke until its answer just as constant ink does (SPEC \u00a79.11)",
+   "requires": [
+    "feedback",
+    "steps"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=k data-on=\"drag path\" data-ink=\"variable\" data-steps=\"20 4\" style=\"--hotty-ink: 2px red;left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\"></i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "k"
+     ],
+     "expect": {
+      "ink": false
+     }
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "k",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse",
+        "x": 3,
+        "y": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "k"
+     ],
+     "expect": {
+      "ink": true
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null
+    },
+    {
+     "pointer": "up"
+    },
+    {
+     "look": [
+      "x",
+      "k"
+     ],
+     "expect": {
+      "ink": true
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "k"
+     ],
+     "expect": {
+      "ink": false
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
   }
  ],
  "wire": [
@@ -43206,7 +44944,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.11,0.12"
+       "v": "0.11,0.12,0.13"
       }
      }
     },
@@ -43230,7 +44968,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.11,0.12",
+       "v": "0.11,0.12,0.13",
        "late": "1"
       }
      }
@@ -45350,6 +47088,102 @@
        "value": "a"
       },
       "payload_b64": "gqNyZXYCpXZhbHVloWE="
+     }
+    }
+   ]
+  },
+  {
+   "name": "source (SPEC \u00a75.6)",
+   "build": "source",
+   "args": {
+    "surface": "frame",
+    "stage": "scene",
+    "cols": 8,
+    "rows": 2,
+    "html": "<p>Hi</p>"
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "doc",
+       "s": "frame",
+       "c": "8",
+       "r": "2",
+       "source": "scene"
+      },
+      "payload": "<p>Hi</p>"
+     }
+    }
+   ]
+  },
+  {
+   "name": "cells (SPEC \u00a75.6)",
+   "build": "cells",
+   "args": {
+    "surface": "grid"
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "cells",
+       "s": "grid"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "motion (SPEC \u00a75.6)",
+   "build": "motion",
+   "args": {
+    "surface": "scene",
+    "cols": 20,
+    "rows": 6,
+    "plan": {
+     "rev": 1,
+     "views": [
+      {
+       "id": "pane",
+       "r": [
+        0,
+        0,
+        80,
+        40
+       ],
+       "src": "frame"
+      }
+     ]
+    }
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "place",
+       "s": "scene",
+       "c": "20",
+       "r": "6",
+       "C": "1",
+       "motion": "1"
+      },
+      "body": {
+       "rev": 1,
+       "views": [
+        {
+         "id": "pane",
+         "r": [
+          0,
+          0,
+          80,
+          40
+         ],
+         "src": "frame"
+        }
+       ]
+      },
+      "payload_b64": "gqNyZXYBpXZpZXdzkYOiaWSkcGFuZaFylAAAUCijc3JjpWZyYW1l"
      }
     }
    ]
@@ -51528,6 +53362,119 @@
      }
     }
    ]
+  },
+  {
+   "name": "motion reports one commit, camera reports a local pose, and a mistyped coordinate loses the entire detail (SPEC \u00a79.12)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=scene:e=motion:t=go;hKNyZXYHpnRyYXZlbJLLwEbAAAAAAADLAAAAAAAAAACkZHJvcKNyb3emY2FtZXJhk8tAJAAAAAAAAMvABAAAAAAAAMs/6AAAAAAAAA==\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;gqNyZXYIpmNhbWVyYZPLAAAAAAAAAADLQCgAAAAAAADLP/AAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=motion:t=go;hKNyZXYJpnRyYXZlbJLLQAgAAAAAAAAEpGRyb3CjYmFkpmNhbWVyYZPLAAAAAAAAAADLAAAAAAAAAADLP/AAAAAAAAA=\u001b\\"
+   ],
+   "bodies": [
+    {
+     "rev": 7,
+     "travel": [
+      -45.5,
+      0.0
+     ],
+     "drop": "row",
+     "camera": [
+      10.0,
+      -2.5,
+      0.75
+     ]
+    },
+    {
+     "rev": 8,
+     "camera": [
+      0.0,
+      12.0,
+      1.0
+     ]
+    },
+    {
+     "rev": 9,
+     "travel": [
+      3.0,
+      4
+     ],
+     "drop": "bad",
+     "camera": [
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "motion",
+      "t": "go"
+     },
+     "event": {
+      "kind": "motion",
+      "surface": "scene",
+      "target": "go",
+      "rev": 7,
+      "travel": [
+       -45.5,
+       0.0
+      ],
+      "drop": "row",
+      "camera": [
+       10.0,
+       -2.5,
+       0.75
+      ]
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 8,
+      "camera": [
+       0.0,
+       12.0,
+       1.0
+      ],
+      "travel": null,
+      "drop": null
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "motion",
+      "t": "go"
+     },
+     "event": {
+      "kind": "motion",
+      "surface": "scene",
+      "target": "go",
+      "rev": null,
+      "travel": null,
+      "drop": null,
+      "camera": null
+     }
+    }
+   ]
   }
  ],
  "scan": [
@@ -52292,6 +54239,55 @@
      "deadline": null
     }
    ]
+  },
+  {
+   "name": "a host answering in 0.13 chooses the native path",
+   "steps": [
+    {
+     "at": 0,
+     "start": true,
+     "state": "detecting",
+     "decided": false,
+     "done": false,
+     "deadline": 1500
+    },
+    {
+     "at": 20,
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTOoZmVhdHVyZXOSpm1vdGlvbqVjZWxscw==\u001b\\",
+     "body": {
+      "v": "0.13",
+      "features": [
+       "motion",
+       "cells"
+      ]
+     },
+     "took": true,
+     "state": "native",
+     "decided": true,
+     "done": false,
+     "deadline": 320
+    },
+    {
+     "at": 25,
+     "da1": true,
+     "took": true,
+     "state": "native",
+     "done": true,
+     "deadline": null
+    },
+    {
+     "at": 30,
+     "da1": true,
+     "took": false
+    }
+   ],
+   "caps": {
+    "v": "0.13",
+    "has": {
+     "motion": true,
+     "cells": true
+    }
+   }
   }
  ],
  "keys": [

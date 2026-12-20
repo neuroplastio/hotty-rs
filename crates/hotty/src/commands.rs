@@ -28,6 +28,9 @@ use crate::control::Control;
 use crate::encode::encode;
 use crate::msgpack::Writer;
 
+mod motion;
+pub use motion::*;
+
 /// How much of a reply a command asks for (SPEC §3.5).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Quiet {
@@ -341,7 +344,7 @@ pub struct Placement {
     /// holds the next `drag`, `move`, `wheel`, `gesture`, `hover`, `caret`,
     /// `view`, `fit` and `input`, merges them, and sends them when the
     /// program answers. The program answers every round, which the SDK
-    /// layer does for it ([`Acks`](crate::Acks)). Only in a 0.11 session:
+    /// layer does for it ([`Acks`](crate::Acks)). Since 0.11:
     /// a 0.10 host ignores it. It goes out after `v`.
     pub pace: Option<bool>,
 }
@@ -868,7 +871,7 @@ pub fn edit<S: AsRef<str>>(names: impl IntoIterator<Item = S>) -> Edit {
 /// and changes nothing (`a=ready`, SPEC §9.10): what a program sends when
 /// it has read events and has nothing else to send there. [`Cmd::ack`] is
 /// the count it answers, which [`Acks`](crate::Acks) keeps and puts on it.
-/// Answered only on request. Only in a 0.11 session: a 0.10 host answers it
+/// Answered only on request. Since 0.11: a 0.10 host answers it
 /// `EINVAL`.
 pub fn ready(surface: &str) -> Cmd {
     let mut c = Control::from([("a", "ready")]);

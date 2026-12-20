@@ -66,7 +66,7 @@ split.feed(&program_output, &mut |o| match o {
   treats `hit` as a query, implying level 0 with or without `n`.
 - **`quiet_of`** says how much of a reply a command asks for, and
   **`answer_in`** the version a query is answered in, the highest of
-  `hotty::VERSIONS` (0.12 and 0.11) it lists, or `None`; **`speaks`** whether
+  `hotty::VERSIONS` (0.11 through 0.13) it lists, or `None`; **`speaks`** whether
   it lists one.
 - **`placement_of`** reads `pace` with the other flags, `None` when it is
   left out. **`edit_of`** reads an `a=edit` into `EditTake { names, pace }`
@@ -85,7 +85,7 @@ split.feed(&program_output, &mut |o| match o {
 - **`reply_query`**: the capabilities to a query that lists a version of
   `VERSIONS`, with `v` set to `answer_in`'s (a 0.11 session stays as 0.11
   has it, HOST.md §5), and `EVERSION` to one that doesn't, its detail
-  `0.11,0.12`. **`caps_body`** is the capabilities
+  `0.11,0.12,0.13`. **`caps_body`** is the capabilities
   alone.
 - **`reply_hit`** answers a hit query with a `hotty::HitCell`: the target
   `t`, empty for none, and the steps `tx` and `ty` where it has them (SPEC

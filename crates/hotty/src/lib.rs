@@ -104,13 +104,13 @@ pub const MAX_SIZE: u32 = 1000;
 /// The longest surface name (SPEC §5).
 pub const MAX_NAME: usize = 64;
 /// The protocol version this SDK is of: the highest it speaks (SPEC §4).
-pub const VERSION: &str = "0.12";
-/// The versions this SDK speaks, lowest first: `0.11` and `0.12` (SPEC §15,
+pub const VERSION: &str = "0.13";
+/// The versions this SDK speaks, lowest first: `0.11`, `0.12` and `0.13` (SPEC §15,
 /// SDK.md §3.8). Its query lists them lowest first, comma-separated
-/// (`0.11,0.12`), and it takes a host that answers in either; the
+/// (`0.11,0.12,0.13`), and it takes a host that answers in any of them. The
 /// capabilities' `v` says which one it met. Versions compare as numbers,
 /// the minor too: 0.10 is after 0.9 (SPEC §4).
-pub const VERSIONS: &[&str] = &["0.11", "0.12"];
+pub const VERSIONS: &[&str] = &["0.11", "0.12", "0.13"];
 /// The most bytes a [`Decoder`] decodes one message to unless its `max`
 /// says otherwise (SDK.md §3.6): 16 MiB.
 pub const DEFAULT_MAX: usize = 16 << 20;
@@ -219,8 +219,12 @@ pub mod kind {
     /// than the program last heard of, or for the first time (SPEC §9). It
     /// belongs to no surface.
     pub const POINTER: &str = "pointer";
+    /// A committed local route or action (SPEC §9.12).
+    pub const MOTION: &str = "motion";
+    /// A coalesced stage camera change (SPEC §9.12).
+    pub const CAMERA: &str = "camera";
     /// Every kind this SDK knows, in SPEC §9's order.
-    pub const ALL: [&str; 27] = [
+    pub const ALL: [&str; 29] = [
         CLICK,
         CHANGE,
         INPUT,
@@ -245,6 +249,8 @@ pub mod kind {
         AIM,
         COAST_CANCEL,
         WHEEL_END,
+        MOTION,
+        CAMERA,
         COMMAND,
         CAPS,
         POINTER,
@@ -268,8 +274,21 @@ pub mod feature {
     /// answers, and settles a release by the element's `data-release` (SPEC
     /// §9.11).
     pub const FEEDBACK: &str = "feedback";
+    /// Retained sources and local stage transitions (SPEC §5.6).
+    pub const MOTION: &str = "motion";
+    /// Native cell surfaces in a stage (SPEC §5.6).
+    pub const CELLS: &str = "cells";
     /// Every feature this SDK knows.
-    pub const ALL: [&str; 6] = [PASSTHROUGH, HOVER, COUNT, MENU, BACKDROP, FEEDBACK];
+    pub const ALL: [&str; 8] = [
+        PASSTHROUGH,
+        HOVER,
+        COUNT,
+        MENU,
+        BACKDROP,
+        FEEDBACK,
+        MOTION,
+        CELLS,
+    ];
 }
 
 /// The error codes a host replies (SPEC §3.6).

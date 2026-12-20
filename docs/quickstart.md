@@ -24,7 +24,7 @@ commit for builds you can reproduce:
 hotty = { git = "https://github.com/neuroplastio/hotty-rs" }
 ```
 
-It speaks hotty 0.12 and 0.11. Its `Terminal` is Unix's: it opens `/dev/tty`. It
+It speaks hotty 0.11 through 0.13. Its `Terminal` is Unix's: it opens `/dev/tty`. It
 needs Rust 1.88 or later.
 
 ## Hello
@@ -60,7 +60,7 @@ What each step does:
 - **`Terminal::open`** opens the process's terminal, whatever its standard
   streams are, so `x=$(hello)` still draws on the screen. It fails when
   there is no terminal; then the program writes plain data.
-- **`detect`** asks the terminal whether it is a host of hotty 0.12 or 0.11, and
+- **`detect`** asks the terminal whether it is a host of hotty 0.11 through 0.13, and
   waits until the answer is in: at once on a host, 150 ms on a terminal
   that answers only its device attributes, 1.5 s at most.
 - **`print`** sends the document and places it at the cursor, in one
@@ -193,7 +193,7 @@ when nothing else went; a program on the `Terminal` alone calls
 ## Local feedback
 
 A host with `caps.has(hotty::feature::FEEDBACK)` moves some things itself on
-a paced surface of a 0.12 session, and holds them until the program's answer
+a paced surface of a 0.12 or later session, and holds them until the program's answer
 ([SPEC §9.11](https://github.com/neuroplastio/hotty/blob/main/SPEC.md)). The
 document asks for it:
 

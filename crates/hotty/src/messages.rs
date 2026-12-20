@@ -107,7 +107,7 @@ impl Message {
         if k == "change" {
             e.checked = d.and_then(|d| d.get("checked")).and_then(Value::as_bool);
         }
-        if matches!(k, "change" | "input" | "caret") {
+        if matches!(k, "change" | "input" | "caret" | "motion" | "camera") {
             e.rev = int_of("rev");
         }
         if matches!(k, "input" | "caret") {
@@ -125,6 +125,18 @@ impl Message {
             }),
             _ => None,
         };
+        if matches!(k, "motion" | "camera") {
+            e.camera = d.and_then(|body| {
+                let [x, y, scale] = body.get("camera")?.as_array()? else {
+                    return None;
+                };
+                Some([x.as_float()?, y.as_float()?, scale.as_float()?])
+            });
+        }
+        if k == "motion" {
+            e.travel = pair("travel");
+            e.drop = str_of("drop");
+        }
         if matches!(
             k,
             "click"
@@ -458,7 +470,14 @@ pub struct Event {
     pub checked: Option<bool>,
     /// `rev`: the control's revision (SPEC §6.4), a `change`'s, `input`'s
     /// or `caret`'s, which [`set_field`](crate::set_field) sends back.
+    /// A stage event instead reports its plan revision (SPEC §9.12).
     pub rev: Option<i64>,
+    /// Displacement in CSS pixels on a motion commit.
+    pub travel: Option<Vec2>,
+    /// Drop token on a motion commit, empty for an ordinary action.
+    pub drop: Option<String>,
+    /// Local stage camera as [x, y, scale] (SPEC §9.12).
+    pub camera: Option<[f64; 3]>,
     /// `sel`: the selection, its anchor then its caret, in bytes of the
     /// value's UTF-8 (SPEC §6.4): an `input`'s with `data-on~=caret`, and
     /// a `caret`'s.
@@ -820,7 +839,7 @@ pub struct CellCss {
 /// ([`Event::changed`]). Each field is `None` when the host did not send it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Caps {
-    /// The protocol version the host answers in: `"0.11"` or `"0.10"`, one
+    /// The protocol version the host answers in: one
     /// of [`VERSIONS`](crate::VERSIONS), which the host speaks from then on.
     pub v: Option<String>,
     /// A cell's size in CSS pixels (`cellcss`).
@@ -1050,6 +1069,13 @@ mod body {
                 ("x", Int),
                 ("y", Int),
             ]),
+            "motion" => &Map(&[
+                ("rev", Int),
+                ("travel", PAIR),
+                ("drop", Str),
+                ("camera", Tuple(&[Float, Float, Float])),
+            ]),
+            "camera" => &Map(&[("rev", Int), ("camera", Tuple(&[Float, Float, Float]))]),
             "change" => &Map(&[("checked", Bool), ("value", Str), ("rev", Int)]),
             "input" => &Map(&[("value", Str), ("rev", Int), ("sel", Array(&Int))]),
             "caret" => &Map(&[("sel", Array(&Int)), ("rev", Int)]),

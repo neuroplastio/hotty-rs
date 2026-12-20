@@ -587,12 +587,12 @@ fn the_capabilities_read_back() {
     assert_eq!(r.caps, Some(want), "an int is held within 2^53 - 1");
     assert_eq!(r.n, Some(1));
 
-    assert_eq!(r.caps.as_ref().and_then(|c| c.v.as_deref()), Some("0.12"));
+    assert_eq!(r.caps.as_ref().and_then(|c| c.v.as_deref()), Some("0.13"));
     let old = msg(&[("a", "q"), ("n", "1"), ("v", "0.3")], b"");
     let r = reply_of(reply_query(&old, &caps));
     assert_eq!(
         (r.ok, r.code.as_deref(), r.detail.as_deref()),
-        (false, Some("EVERSION"), Some("0.11,0.12"))
+        (false, Some("EVERSION"), Some("0.11,0.12,0.13"))
     );
     assert_eq!(
         hotty::host::caps_body(&Caps::default()),
@@ -1553,10 +1553,10 @@ fn the_chunks_after_one_too_large_to_hold_are_dropped_too() {
 
 #[test]
 fn the_query_lists_every_version() {
-    assert_eq!(VERSION, "0.12");
-    assert_eq!(VERSIONS, ["0.11", "0.12"]);
+    assert_eq!(VERSION, "0.13");
+    assert_eq!(VERSIONS, ["0.11", "0.12", "0.13"]);
     let q = command(query(1));
-    assert_eq!(q.get("v"), Some("0.11,0.12"));
+    assert_eq!(q.get("v"), Some("0.11,0.12,0.13"));
 }
 
 fn version_of(r: &Reply) -> Option<&str> {
@@ -1571,6 +1571,7 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
         ("0.10", None),
         ("0.11", Some("0.11")),
         ("0.11,0.12", Some("0.12")),
+        ("0.13,0.12", Some("0.13")),
         ("0.5,0.11,99.0", Some("0.11")),
         ("0.5", None),
         ("0.9", None),
@@ -1587,7 +1588,7 @@ fn a_host_answers_a_query_in_the_highest_version_it_shares() {
             Some(v) => assert_eq!((r.ok, version_of(&r)), (true, Some(v)), "v={listed}"),
             None => assert_eq!(
                 (r.ok, r.code.as_deref(), r.detail.as_deref()),
-                (false, Some("EVERSION"), Some("0.11,0.12")),
+                (false, Some("EVERSION"), Some("0.11,0.12,0.13")),
                 "v={listed}"
             ),
         }
@@ -1602,6 +1603,7 @@ fn the_detector_takes_either_version_and_refuses_others() {
         ("0.10", false),
         ("0.11", true),
         ("0.12", true),
+        ("0.13", true),
         ("99.0", false),
         ("0.9", false),
         ("0.8", false),
@@ -1717,5 +1719,24 @@ fn a_gestures_turn_is_angle_before_0_12() {
         };
         assert!(has(key) && !has(other), "{version}");
         assert_eq!(read.gesture.map(|g| g.rotation), Some(12.5), "{version}");
+    }
+}
+
+#[test]
+fn the_host_and_program_agree_on_motion_details() {
+    for k in [kind::MOTION, kind::CAMERA] {
+        let commit = k == kind::MOTION;
+        let e = Event {
+            rev: Some(13),
+            travel: Some(hotty::Vec2 { x: -3.5, y: 1.0 }),
+            drop: Some("row".into()),
+            camera: Some([10.25, -8.0, 0.5]),
+            ..ev(k, Some("canvas"), if commit { "go" } else { "" })
+        };
+        let d = event_of(hotty::host::encode_event_in(&e, "0.13"));
+        assert_eq!(d.rev, e.rev);
+        assert_eq!(d.camera, e.camera);
+        assert_eq!(d.travel, if commit { e.travel } else { None });
+        assert_eq!(d.drop, if commit { e.drop } else { None });
     }
 }
