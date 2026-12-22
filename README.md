@@ -31,6 +31,14 @@ until the program answers
 ([SPEC §9.11](https://github.com/neuroplastio/hotty/blob/main/SPEC.md);
 [Local feedback](docs/quickstart.md#local-feedback)).
 
+Check for `feature::ZONES` before sending `zones(&areas)` on 0.13.
+Each `Zone` can ask for swipes, gestures and exact wheel modifiers.
+Events have no surface. Match the zone by `target` and check `cut`
+before committing on release. A swipe keeps its starting cell in
+`c` and `r` and reports cumulative CSS pixels in `translation`.
+`feature::PAD_SWIPE` adds direct touchpad swipes. Send `zones(&[])`
+to clear the current screen. See [SPEC §9.13](https://github.com/neuroplastio/hotty/blob/main/SPEC.md).
+
 On a 0.13 host advertising `feature::MOTION`, define the stage with
 `doc`, retain its documents with `source`, then send `motion` with a
 `MotionPlan`. Reuse a `MotionView` id across poses to move it. When the

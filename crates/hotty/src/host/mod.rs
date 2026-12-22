@@ -5,7 +5,7 @@
 //! - [`Splitter`] cuts a program's output into the bytes to pass on, the
 //!   control sequences a host acts on, and hotty's commands, decoded.
 //! - [`delta_of`], [`field_of`], [`hit_of`], [`menu_of`], [`menu_show_of`],
-//!   [`touch_of`], [`placement_of`] and [`edit_of`] read a command as SPEC
+//!   [`touch_of`], [`zones_of`], [`placement_of`] and [`edit_of`] read a command as SPEC
 //!   has a host read it, and refuse one it would refuse with the `EINVAL`
 //!   to answer; [`control_kind`] and [`field_fits`] say whether an
 //!   `a=field` fits its target.
@@ -40,7 +40,7 @@ mod write;
 pub use read::{
     Answer, ControlKind, EditTake, Hit, answer_in, answer_of, control_kind, cursor_below, delta_of,
     edit_of, field_fits, field_of, hit_of, menu_of, menu_show_of, placement_of, quiet_of, speaks,
-    touch_of,
+    touch_of, zones_of,
 };
 pub use split::{Output, Seq, Splitter};
 pub use write::{

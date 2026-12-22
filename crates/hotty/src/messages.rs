@@ -163,6 +163,9 @@ impl Message {
                 | "gesturestart"
                 | "wheel"
                 | "move"
+                | "swipestart"
+                | "swipe"
+                | "swipeend"
                 | "pointer"
         ) {
             e.pointer = str_of("pointer").unwrap_or_default();
@@ -170,14 +173,17 @@ impl Message {
         if matches!(k, "dragstart" | "drag" | "dragend") {
             e.finger = int_of("finger").and_then(|f| u32::try_from(f).ok());
         }
-        e.cut = k == "dragend" && bool_of("cut") == Some(true);
+        e.cut = matches!(k, "dragend" | "swipeend" | "gestureend") && bool_of("cut") == Some(true);
         if matches!(k, "press" | "auxclick" | "dragstart") {
             e.button = int_of("button").and_then(|b| u32::try_from(b).ok());
             if k == "dragstart" && e.button.is_none() {
                 e.button = Some(crate::BUTTON_PRIMARY);
             }
         }
-        if matches!(k, "press" | "contextmenu" | "auxclick") {
+        if matches!(
+            k,
+            "press" | "contextmenu" | "auxclick" | "swipestart" | "swipe" | "swipeend"
+        ) {
             e.c = int_of("c");
             e.r = int_of("r");
         }
@@ -197,6 +203,9 @@ impl Message {
             crate::kind::DRAG_END
                 | crate::kind::GESTURE_END
                 | crate::kind::WHEEL_END
+                | crate::kind::SWIPE_START
+                | crate::kind::SWIPE
+                | crate::kind::SWIPE_END
                 | crate::kind::COAST_CANCEL
         ) {
             e.translation = pair("translation");
@@ -514,7 +523,7 @@ pub struct Event {
     pub button: Option<u32>,
     /// `c`: the pointer's column on a `contextmenu` and at an `auxclick`'s
     /// release, and on a `press` where present, as `button` is; from 0 at
-    /// the surface's left. May be negative.
+    /// the surface's left. May be negative. A swipe keeps its original screen column.
     pub c: Option<i64>,
     /// `r`: the pointer's row on the same events as [`Event::c`].
     pub r: Option<i64>,
@@ -542,7 +551,7 @@ pub struct Event {
     /// `surface` and `finger`.
     pub finger: Option<u32>,
     /// `cut`: a `dragend` that something other than the release or the
-    /// lift ended, a gesture, a hide or a new document (SPEC §9.1); false
+    /// lift ended (§9.1), or a cancelled zone swipe or gesture (§9.13). False
     /// when absent.
     pub cut: bool,
     /// A `gesturestart`'s, `gesture`'s or `gestureend`'s centre and
@@ -555,7 +564,7 @@ pub struct Event {
     /// `dragend` the pointer's from the press (SPEC §9.1), on a
     /// `gestureend` the centre's from the start (§9.8), on a `wheelend`
     /// the wheel's moves and on a `coastcancel` where the coast stopped
-    /// (§9.11).
+    /// (§9.11). A swipe gives the total from the start (§9.13).
     pub translation: Option<Vec2>,
     /// `velocity`: how fast the pointer moved when it was let go, in CSS
     /// pixels per millisecond; a `dragend`'s.
@@ -1019,6 +1028,7 @@ mod body {
         ("rotation", Float),
         ("angle", Float),
         ("translation", PAIR),
+        ("cut", Bool),
         ("origin", PAIR),
         ("to", Str),
     ]);
@@ -1121,6 +1131,13 @@ mod body {
                 ("angle", Float),
                 ("mods", Int),
                 ("pointer", Str),
+            ]),
+            "swipestart" | "swipe" | "swipeend" => &Map(&[
+                ("c", Int),
+                ("r", Int),
+                ("pointer", Str),
+                ("translation", PAIR),
+                ("cut", Bool),
             ]),
             "gesture" | "gestureend" => &GESTURE,
             crate::kind::AIM => &Map(&[("to", Str)]),

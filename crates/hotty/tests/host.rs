@@ -248,6 +248,95 @@ fn touch_areas_read_back() {
 }
 
 #[test]
+fn zone_lists_validate_ids_dimensions_masks_and_limits() {
+    use hotty::host::zones_of;
+    let read = |areas: &[Zone]| zones_of(&command(zones(areas)));
+    let zone = Zone {
+        id: "work".into(),
+        c: 1 << 40,
+        w: (1 << 53) - 1,
+        h: 2,
+        gesture: true,
+        wheel: vec![4, 8],
+        ..Default::default()
+    };
+    let one = std::slice::from_ref(&zone);
+    assert_eq!(read(one).unwrap(), one);
+    assert!(read(&[]).unwrap().is_empty());
+    assert!(read(&[zone.clone(), zone.clone()]).is_err());
+    for bad in [
+        Zone {
+            id: "!".into(),
+            ..zone.clone()
+        },
+        Zone {
+            h: 0,
+            ..zone.clone()
+        },
+        Zone {
+            wheel: vec![0],
+            ..zone.clone()
+        },
+        Zone {
+            wheel: vec![8, 8],
+            ..zone.clone()
+        },
+        Zone {
+            wheel: vec![16],
+            ..zone.clone()
+        },
+        Zone {
+            gesture: false,
+            wheel: vec![],
+            ..zone.clone()
+        },
+    ] {
+        assert_eq!(read(&[bad]).unwrap_err().code, code::EINVAL);
+    }
+    let many: Vec<_> = (0..=ZONES_MAX)
+        .map(|i| Zone {
+            id: i.to_string(),
+            ..zone.clone()
+        })
+        .collect();
+    assert!(read(&many[..ZONES_MAX]).is_ok());
+    assert!(read(&many).is_err());
+}
+
+#[test]
+fn events_over_cells_have_a_target_without_a_surface() {
+    for k in [kind::SWIPE_START, kind::SWIPE, kind::SWIPE_END] {
+        let e = Event {
+            c: Some(0),
+            r: Some(7),
+            pointer: POINTER_TOUCH.into(),
+            translation: Some(Vec2 {
+                x: if k == kind::SWIPE_START { 0.0 } else { -2.25 },
+                y: 0.0,
+            }),
+            cut: k == kind::SWIPE_END,
+            ..ev(k, None, "head")
+        };
+        let got = event_of(encode_event(&e));
+        assert_eq!((got.surface, got.target.as_str()), (None, "head"));
+        assert_eq!(
+            (got.c, got.r, got.pointer, got.translation, got.cut),
+            (e.c, e.r, e.pointer, e.translation, e.cut)
+        );
+    }
+    let g = Event {
+        gesture: Some(Gesture {
+            fingers: 2,
+            ..Default::default()
+        }),
+        cut: true,
+        ..ev(kind::GESTURE_END, None, "work")
+    };
+    assert!(event_of(encode_event(&g)).cut);
+    assert!(!event_of(hotty::host::encode_event_in(&g, "0.12")).cut);
+}
+
+#[test]
 fn a_field_change_reads_back() {
     let changes = [
         FieldChange {

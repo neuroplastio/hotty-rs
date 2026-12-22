@@ -225,6 +225,29 @@ fn build(name: &str, a: &Value, o: &Value, q_first: bool) -> String {
         }
         "menu_show" => cmd(menu_show(strs(&a["keys"]))),
         "menu_hide" => cmd(menu_hide()),
+        "zones" => {
+            let areas = a["areas"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|t| Zone {
+                    id: s(t, "id").to_owned(),
+                    c: t["c"].as_u64().unwrap(),
+                    r: t["r"].as_u64().unwrap(),
+                    w: t["w"].as_u64().unwrap(),
+                    h: t["h"].as_u64().unwrap(),
+                    swipe: flag(&t["swipe"]).unwrap_or(false),
+                    gesture: flag(&t["gesture"]).unwrap_or(false),
+                    wheel: t["wheel"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|m| u(m) as u8)
+                        .collect(),
+                })
+                .collect::<Vec<_>>();
+            cmd(zones(&areas))
+        }
         "touch" => {
             let areas: Vec<TouchArea> = a["areas"]
                 .as_array()

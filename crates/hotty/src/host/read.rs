@@ -2,7 +2,7 @@
 
 use crate::commands::{
     FieldChange, MENU_DEPTH, MenuItem, MenuTree, Op, Placement, Quiet, TOUCH_MAX, TouchArea,
-    TouchDrag, Window,
+    TouchDrag, Window, ZONES_MAX, Zone,
 };
 use crate::messages::{Error, Message};
 use crate::msgpack::{self, Value};
@@ -287,6 +287,70 @@ pub fn menu_show_of(m: &Message) -> Result<Vec<String>, Error> {
                 .collect()
         })
         .map_err(|e| invalid(m, e, None))
+}
+
+/// Read and validate a complete replacement for one screen's input
+/// zones (SPEC §9.13). A host checks negotiation before applying it.
+pub fn zones_of(m: &Message) -> Result<Vec<Zone>, Error> {
+    if m.payload.is_empty() {
+        return Ok(Vec::new());
+    }
+    let root = map_of(m).ok_or_else(|| invalid(m, "invalid zones map", None))?;
+    let Some(Value::Array(areas)) = root.get("areas") else {
+        return Err(invalid(m, "expected an areas array", None));
+    };
+    if areas.len() > ZONES_MAX {
+        return Err(invalid(m, "too many zones", None));
+    }
+    let mut ids = std::collections::BTreeSet::new();
+    let mut out = Vec::with_capacity(areas.len());
+    for (i, a) in areas.iter().enumerate() {
+        let bad = |field: &str| invalid(m, format!("invalid zone {i} field {field}"), None);
+        let id = a
+            .get("id")
+            .and_then(Value::as_str)
+            .filter(|s| crate::valid_name(s) && ids.insert(*s))
+            .ok_or_else(|| bad("id"))?;
+        let number = |k: &str, min: i64| {
+            a.get(k)
+                .and_then(Value::as_int)
+                .filter(|&v| v >= min)
+                .map(|v| v as u64)
+                .ok_or_else(|| bad(k))
+        };
+        let flag = |k: &str| match a.get(k) {
+            None => Ok(false),
+            Some(Value::Bool(v)) => Ok(*v),
+            _ => Err(bad(k)),
+        };
+        let mut wheel = Vec::new();
+        for v in list(a, "wheel").map_err(|_| bad("wheel"))? {
+            let mask = v
+                .as_int()
+                .filter(|n| (1..=15).contains(n))
+                .ok_or_else(|| bad("wheel"))? as u8;
+            if wheel.contains(&mask) {
+                return Err(bad("wheel"));
+            }
+            wheel.push(mask);
+        }
+        let swipe = flag("swipe")?;
+        let gesture = flag("gesture")?;
+        if !swipe && !gesture && wheel.is_empty() {
+            return Err(invalid(m, format!("zone {i} selects no input"), None));
+        }
+        out.push(Zone {
+            id: id.to_owned(),
+            c: number("c", 0)?,
+            r: number("r", 0)?,
+            w: number("w", 1)?,
+            h: number("h", 1)?,
+            swipe,
+            gesture,
+            wheel,
+        });
+    }
+    Ok(out)
 }
 
 /// Reads `a=touch`'s areas (SPEC §9.6): none for a command with no body. A

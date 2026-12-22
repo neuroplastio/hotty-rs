@@ -223,7 +223,17 @@ pub mod kind {
     pub const MOTION: &str = "motion";
     /// A coalesced stage camera change (SPEC §9.12).
     pub const CAMERA: &str = "camera";
-    /// Every kind this SDK knows, in SPEC §9's order.
+    /// A direct swipe began in a cell zone (§9.13).
+    pub const SWIPE_START: &str = "swipestart";
+    /// Signed displacement from the start cell.
+    pub const SWIPE: &str = "swipe";
+    /// A direct swipe ended or was cancelled.
+    pub const SWIPE_END: &str = "swipeend";
+    /// All current kinds, including the optional input zone events.
+    pub fn all() -> impl Iterator<Item = &'static str> {
+        ALL.into_iter().chain([SWIPE_START, SWIPE, SWIPE_END])
+    }
+    /// Kinds in 0.13.0. Use [`all`] to include additions to 0.13.
     pub const ALL: [&str; 29] = [
         CLICK,
         CHANGE,
@@ -278,7 +288,15 @@ pub mod feature {
     pub const MOTION: &str = "motion";
     /// Native cell surfaces in a stage (SPEC §5.6).
     pub const CELLS: &str = "cells";
-    /// Every feature this SDK knows.
+    /// Rectangles of cells can take selected input (§9.13).
+    pub const ZONES: &str = "zones";
+    /// Input zones can take direct touchpad swipes (§9.13).
+    pub const PAD_SWIPE: &str = "padswipe";
+    /// All current features, including optional input zones.
+    pub fn all() -> impl Iterator<Item = &'static str> {
+        ALL.into_iter().chain([ZONES, PAD_SWIPE])
+    }
+    /// Features in 0.13.0. Use [`all`] to include additions to 0.13.
     pub const ALL: [&str; 8] = [
         PASSTHROUGH,
         HOVER,

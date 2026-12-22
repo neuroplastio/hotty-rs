@@ -441,6 +441,20 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                 ],
             );
         }
+        kind::SWIPE_START | kind::SWIPE | kind::SWIPE_END if version_at_least(version, (0, 13)) => {
+            fields(
+                &mut w,
+                vec![
+                    int_field("c", e.c),
+                    int_field("r", e.r),
+                    pointer_field(),
+                    pair_field("translation", e.translation),
+                    (e.cut && e.kind == kind::SWIPE_END)
+                        .then(|| some("cut", |w| w.bool(true)))
+                        .flatten(),
+                ],
+            );
+        }
         kind::GESTURE_START | kind::GESTURE | kind::GESTURE_END => {
             let g = e.gesture.as_ref()?;
             let start = e.kind == kind::GESTURE_START;
@@ -456,6 +470,9 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                     int_field("y", g.y),
                     int_field("fingers", Some(i64::from(g.fingers))),
                     pair_field("translation", e.translation.filter(|_| ended)),
+                    (e.cut && ended && e.surface.is_none() && version_at_least(version, (0, 13)))
+                        .then(|| some("cut", |w| w.bool(true)))
+                        .flatten(),
                     pair_field("origin", e.origin.filter(|_| ended)),
                     to_field(&e.to).filter(|_| ended),
                     int_field("mods", mods.filter(|_| start)),

@@ -1019,6 +1019,66 @@ impl TouchDrag {
     }
 }
 
+/// A cell rectangle for selected terminal input (SPEC §9.13).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
+pub struct Zone {
+    /// A unique target with the syntax of a surface name.
+    pub id: String,
+    /// First screen column, from zero.
+    pub c: u64,
+    /// First screen row, from zero.
+    pub r: u64,
+    /// Columns spanned, at least one.
+    pub w: u64,
+    /// Rows spanned, at least one.
+    pub h: u64,
+    /// Take a finger swipe and, with `padswipe`, direct pad scrolling.
+    pub swipe: bool,
+    /// Take a two-finger gesture or platform pinch.
+    pub gesture: bool,
+    /// Exact, distinct modifier masks for wheels, each in 1..=15.
+    pub wheel: Vec<u8>,
+}
+
+/// Most areas per screen in a [`zones`] command.
+pub const ZONES_MAX: usize = 256;
+
+/// Replace the current screen's input zones, or clear them with an empty
+/// slice. Requires [`crate::feature::ZONES`] in a 0.13 query reply.
+/// Keep coordinates and spans within the wire's 53-bit integer range.
+pub fn zones(areas: &[Zone]) -> Cmd {
+    let ctl = Control::from([("a", "zones")]);
+    if areas.is_empty() {
+        return Cmd::new(ctl, [], Quiet::NoReply);
+    }
+    let mut w = Writer::new();
+    w.map(1);
+    w.str("areas");
+    w.array(areas.len());
+    for a in areas {
+        w.map(5 + usize::from(a.swipe) + usize::from(a.gesture) + usize::from(!a.wheel.is_empty()));
+        w.kv_str("id", &a.id);
+        for (k, v) in [("c", a.c), ("r", a.r), ("w", a.w), ("h", a.h)] {
+            w.str(k);
+            w.int(v as i64);
+        }
+        for (k, on) in [("swipe", a.swipe), ("gesture", a.gesture)] {
+            if on {
+                w.str(k);
+                w.bool(true);
+            }
+        }
+        if !a.wheel.is_empty() {
+            w.str("wheel");
+            w.array(a.wheel.len());
+            for &mask in &a.wheel {
+                w.int(i64::from(mask));
+            }
+        }
+    }
+    Cmd::new(ctl, w.finish(), Quiet::NoReply)
+}
+
 /// Cells of the screen where a finger drags as the mouse does ([`touch`],
 /// SPEC §9.6), counted from 0 at the screen's top left.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
