@@ -449,6 +449,7 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                     int_field("r", e.r),
                     pointer_field(),
                     pair_field("translation", e.translation),
+                    pair_field("velocity", e.velocity.filter(|_| e.kind == kind::SWIPE_END)),
                     (e.cut && e.kind == kind::SWIPE_END)
                         .then(|| some("cut", |w| w.bool(true)))
                         .flatten(),

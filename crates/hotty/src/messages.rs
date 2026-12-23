@@ -220,7 +220,7 @@ impl Message {
             e.to = str_of("to").unwrap_or_default();
         }
         match k {
-            crate::kind::DRAG_END => e.velocity = pair("velocity"),
+            crate::kind::DRAG_END | crate::kind::SWIPE_END => e.velocity = pair("velocity"),
             crate::kind::GESTURE_END => e.origin = pair("origin"),
             crate::kind::WHEEL => e.offset = pair("offset"),
             _ => {}
@@ -1137,6 +1137,7 @@ mod body {
                 ("r", Int),
                 ("pointer", Str),
                 ("translation", PAIR),
+                ("velocity", PAIR),
                 ("cut", Bool),
             ]),
             "gesture" | "gestureend" => &GESTURE,
