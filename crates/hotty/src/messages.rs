@@ -107,7 +107,10 @@ impl Message {
         if k == "change" {
             e.checked = d.and_then(|d| d.get("checked")).and_then(Value::as_bool);
         }
-        if matches!(k, "change" | "input" | "caret" | "motion" | "camera") {
+        if matches!(
+            k,
+            "change" | "input" | "caret" | "motion" | "camera" | "landed"
+        ) {
             e.rev = int_of("rev");
         }
         if matches!(k, "input" | "caret") {
@@ -1086,6 +1089,7 @@ mod body {
                 ("camera", Tuple(&[Float, Float, Float])),
             ]),
             "camera" => &Map(&[("rev", Int), ("camera", Tuple(&[Float, Float, Float]))]),
+            "landed" => &Map(&[("rev", Int)]),
             "change" => &Map(&[("checked", Bool), ("value", Str), ("rev", Int)]),
             "input" => &Map(&[("value", Str), ("rev", Int), ("sel", Array(&Int))]),
             "caret" => &Map(&[("sel", Array(&Int)), ("rev", Int)]),

@@ -486,6 +486,9 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
             &mut w,
             vec![Some(pair_field("translation", e.translation)?)],
         ),
+        kind::LANDED if version_at_least(version, (0, 13)) => {
+            fields(&mut w, vec![int_field("rev", e.rev)]);
+        }
         kind::MOTION | kind::CAMERA if version_at_least(version, (0, 13)) => {
             let commit = e.kind == kind::MOTION;
             fields(

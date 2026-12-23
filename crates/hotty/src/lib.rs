@@ -223,6 +223,8 @@ pub mod kind {
     pub const MOTION: &str = "motion";
     /// A coalesced stage camera change (SPEC §9.12).
     pub const CAMERA: &str = "camera";
+    /// A stage's move is over: the plan's or a scrub's (§9.14).
+    pub const LANDED: &str = "landed";
     /// A direct swipe began in a cell zone (§9.13).
     pub const SWIPE_START: &str = "swipestart";
     /// Signed displacement from the start cell.
@@ -231,7 +233,8 @@ pub mod kind {
     pub const SWIPE_END: &str = "swipeend";
     /// All current kinds, including the optional input zone events.
     pub fn all() -> impl Iterator<Item = &'static str> {
-        ALL.into_iter().chain([SWIPE_START, SWIPE, SWIPE_END])
+        ALL.into_iter()
+            .chain([SWIPE_START, SWIPE, SWIPE_END, LANDED])
     }
     /// Kinds in 0.13.0. Use [`all`] to include additions to 0.13.
     pub const ALL: [&str; 29] = [
@@ -292,9 +295,12 @@ pub mod feature {
     pub const ZONES: &str = "zones";
     /// Input zones can take direct touchpad swipes (§9.13).
     pub const PAD_SWIPE: &str = "padswipe";
+    /// A stage moves parts of the live cells and of placed surfaces, with
+    /// [`CELLS`] (§9.14).
+    pub const PARTS: &str = "parts";
     /// All current features, including optional input zones.
     pub fn all() -> impl Iterator<Item = &'static str> {
-        ALL.into_iter().chain([ZONES, PAD_SWIPE])
+        ALL.into_iter().chain([ZONES, PAD_SWIPE, PARTS])
     }
     /// Features in 0.13.0. Use [`all`] to include additions to 0.13.
     pub const ALL: [&str; 8] = [

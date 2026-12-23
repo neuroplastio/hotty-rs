@@ -1828,4 +1828,11 @@ fn the_host_and_program_agree_on_motion_details() {
         assert_eq!(d.travel, if commit { e.travel } else { None });
         assert_eq!(d.drop, if commit { e.drop } else { None });
     }
+    let landed = Event {
+        rev: Some(300),
+        ..ev(kind::LANDED, Some("canvas"), "")
+    };
+    let d = event_of(hotty::host::encode_event_in(&landed, "0.13"));
+    assert_eq!(d.rev, Some(300));
+    assert_eq!(d.message.payload, b"\x81\xa3rev\xcd\x01\x2c");
 }
