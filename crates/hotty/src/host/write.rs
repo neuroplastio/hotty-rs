@@ -505,7 +505,7 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                     if commit {
                         str_field("drop", &e.drop)
                     } else {
-                        None
+                        str_field("phase", &e.phase)
                     },
                 ],
             )

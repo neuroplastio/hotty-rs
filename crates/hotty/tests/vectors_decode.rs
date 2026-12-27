@@ -68,7 +68,7 @@ fn area_json(a: &hotty::Area) -> Value {
 }
 
 fn event_json(e: &Event) -> Value {
-    json!({
+    let mut o = json!({
         "surface": opt(e.surface.clone()),
         "kind": e.kind,
         "target": e.target,
@@ -127,7 +127,10 @@ fn event_json(e: &Event) -> Value {
             "name": c.name, "key": c.key, "text": c.text, "has_text": c.has_text,
             "times": c.times,
         }))),
-    })
+    });
+    // One key more in the macro is past its recursion limit.
+    o["phase"] = json!(e.phase);
+    o
 }
 
 fn caps_json(c: &Caps, has: Option<&Value>) -> Value {

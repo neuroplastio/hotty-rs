@@ -136,6 +136,9 @@ impl Message {
                 Some([x.as_float()?, y.as_float()?, scale.as_float()?])
             });
         }
+        if k == "camera" {
+            e.phase = str_of("phase");
+        }
         if k == "motion" {
             e.travel = pair("travel");
             e.drop = str_of("drop");
@@ -490,6 +493,12 @@ pub struct Event {
     pub drop: Option<String>,
     /// Local stage camera as [x, y, scale] (SPEC §9.12).
     pub camera: Option<[f64; 3]>,
+    /// `phase`: what has the stage's camera, a `camera`'s (SPEC §9.12):
+    /// `held` while the user holds it, `coast` while it moves on by itself,
+    /// `rest` otherwise, or a later value as it came. A plan that answers a
+    /// `camera` is best sent at `rest`. None from a host from before it, and
+    /// for a wheel whose stop the host can't tell.
+    pub phase: Option<String>,
     /// `sel`: the selection, its anchor then its caret, in bytes of the
     /// value's UTF-8 (SPEC §6.4): an `input`'s with `data-on~=caret`, and
     /// a `caret`'s.
@@ -1088,7 +1097,11 @@ mod body {
                 ("drop", Str),
                 ("camera", Tuple(&[Float, Float, Float])),
             ]),
-            "camera" => &Map(&[("rev", Int), ("camera", Tuple(&[Float, Float, Float]))]),
+            "camera" => &Map(&[
+                ("rev", Int),
+                ("camera", Tuple(&[Float, Float, Float])),
+                ("phase", Str),
+            ]),
             "landed" => &Map(&[("rev", Int)]),
             "change" => &Map(&[("checked", Bool), ("value", Str), ("rev", Int)]),
             "input" => &Map(&[("value", Str), ("rev", Int), ("sel", Array(&Int))]),
