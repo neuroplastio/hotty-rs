@@ -179,7 +179,8 @@ impl Message {
         if matches!(k, "dragstart" | "drag" | "dragend") {
             e.finger = int_of("finger").and_then(|f| u32::try_from(f).ok());
         }
-        e.cut = matches!(k, "dragend" | "swipeend" | "gestureend") && bool_of("cut") == Some(true);
+        e.cut = matches!(k, "dragend" | "swipeend" | "gestureend" | "camera")
+            && bool_of("cut") == Some(true);
         if matches!(k, "press" | "auxclick" | "dragstart") {
             e.button = int_of("button").and_then(|b| u32::try_from(b).ok());
             if k == "dragstart" && e.button.is_none() {
@@ -563,8 +564,9 @@ pub struct Event {
     /// `surface` and `finger`.
     pub finger: Option<u32>,
     /// `cut`: a `dragend` that something other than the release or the
-    /// lift ended (§9.1), or a cancelled zone swipe or gesture (§9.13). False
-    /// when absent.
+    /// lift ended (§9.1), a cancelled zone swipe or gesture (§9.13), or a
+    /// `camera` at rest because its input was cancelled, not let go (§9.12).
+    /// False when absent.
     pub cut: bool,
     /// A `gesturestart`'s, `gesture`'s or `gestureend`'s centre and
     /// transform (SPEC §9.8); `None` when the detail has no `c` or `r`.
@@ -1101,6 +1103,7 @@ mod body {
                 ("rev", Int),
                 ("camera", Tuple(&[Float, Float, Float])),
                 ("phase", Str),
+                ("cut", Bool),
             ]),
             "landed" => &Map(&[("rev", Int)]),
             "change" => &Map(&[("checked", Bool), ("value", Str), ("rev", Int)]),

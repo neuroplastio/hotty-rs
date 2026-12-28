@@ -507,6 +507,9 @@ fn detail_of(e: &Event, version: &str) -> Option<Vec<u8>> {
                     } else {
                         str_field("phase", &e.phase)
                     },
+                    (e.cut && !commit)
+                        .then(|| some("cut", |w| w.bool(true)))
+                        .flatten(),
                 ],
             )
         }

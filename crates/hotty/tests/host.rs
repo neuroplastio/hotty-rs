@@ -1820,13 +1820,15 @@ fn the_host_and_program_agree_on_motion_details() {
             travel: Some(hotty::Vec2 { x: -3.5, y: 1.0 }),
             drop: Some("row".into()),
             camera: Some([10.25, -8.0, 0.5]),
-            phase: Some("held".into()),
+            phase: Some("rest".into()),
+            cut: true,
             ..ev(k, Some("canvas"), if commit { "go" } else { "" })
         };
         let d = event_of(hotty::host::encode_event_in(&e, "0.13"));
         assert_eq!(d.rev, e.rev);
         assert_eq!(d.camera, e.camera);
         assert_eq!(d.phase, if commit { None } else { e.phase });
+        assert_eq!(d.cut, !commit);
         assert_eq!(d.travel, if commit { e.travel } else { None });
         assert_eq!(d.drop, if commit { e.drop } else { None });
     }
