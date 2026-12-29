@@ -303,8 +303,9 @@ pub struct Window {
 /// Where and how a surface is shown (SPEC §5.2).
 ///
 /// `press`, `fit`, `hover` and `pace` belong to the surface: `Some(true)`
-/// turns one on, `Some(false)` off, and `None` leaves it as it was. `z` and
-/// `backdrop` belong to the placement: each placement says them again.
+/// turns one on, `Some(false)` off, and `None` leaves it as it was. `z`,
+/// `backdrop` and `keep_keyboard` belong to the placement: each placement
+/// says them again.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Placement {
     /// The surface's width in cells, 1 to 1000.
@@ -336,8 +337,8 @@ pub struct Placement {
     /// without the feature [`BACKDROP`](crate::feature::BACKDROP) ignores
     /// it and draws the surface over the text, so a program sets it only
     /// where [`Caps::has`](crate::Caps::has) says the host has it. The
-    /// last field but `pace`, though `b` goes out after `z` (SDK.md
-    /// §3.4.1).
+    /// last field but `pace` and `keep_keyboard`, though `b` goes out
+    /// after `z` (SDK.md §3.4.1).
     pub backdrop: bool,
     /// The surface's frequent events paced by the program's answers
     /// (`pace`, SPEC §9.10): while a round of its events is out, the host
@@ -347,6 +348,17 @@ pub struct Placement {
     /// layer does for it ([`Acks`](crate::Acks)). Since 0.11:
     /// a 0.10 host ignores it. It goes out after `v`.
     pub pace: Option<bool>,
+    /// The surface keeps the keyboard through a finger's or a pen's press
+    /// elsewhere (`keep=1`, SPEC §5.2, §10.1): while one of its text
+    /// fields has the focus, such a press on another surface, or on what
+    /// takes no focus, leaves the focus and the caret in the field, and a
+    /// phone's on-screen keyboard in place. A mouse's press takes the
+    /// keyboard as without it. The press is heard as without it, and
+    /// another text field takes the focus as without it; the program
+    /// sends [`blur`](crate::blur) where such a press should take the
+    /// keyboard. It goes out whatever the host, after `pace`: one without
+    /// the feature [`KEEP`](crate::feature::KEEP) ignores it.
+    pub keep_keyboard: bool,
 }
 
 impl Placement {
@@ -401,6 +413,9 @@ impl Placement {
             if let Some(on) = flag {
                 c.push(k, if on { "1" } else { "0" });
             }
+        }
+        if self.keep_keyboard {
+            c.push("keep", "1");
         }
         if self.keep_cursor {
             c.push("C", "1");
@@ -1148,6 +1163,24 @@ mod tests {
         assert_eq!(
             place_at("c", 4, 2, &Placement::new(40, 0)).n(3).to_string(),
             "\x1b7\x1b[3;5H\x1b]7279;a=place:s=c:c=40:r=auto:C=1:n=3\x1b\\\x1b8"
+        );
+    }
+
+    #[test]
+    fn keep_keyboard_is_keep_1_after_pace_and_nothing_otherwise() {
+        let p = Placement {
+            pace: Some(true),
+            keep_cursor: true,
+            keep_keyboard: true,
+            ..Placement::new(40, 2)
+        };
+        assert_eq!(
+            place("card", &p).to_string(),
+            "\x1b]7279;a=place:s=card:c=40:r=2:pace=1:keep=1:C=1\x1b\\"
+        );
+        assert_eq!(
+            place("card", &Placement::new(40, 2)).to_string(),
+            "\x1b]7279;a=place:s=card:c=40:r=2\x1b\\"
         );
     }
 

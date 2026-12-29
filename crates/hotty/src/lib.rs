@@ -298,9 +298,13 @@ pub mod feature {
     /// A stage moves parts of the live cells and of placed surfaces, with
     /// [`CELLS`] (§9.14).
     pub const PARTS: &str = "parts";
+    /// A placement with `keep=1` holds the keyboard through a finger's or
+    /// a pen's press elsewhere, not a mouse's
+    /// ([`Placement::keep_keyboard`](crate::Placement), SPEC §5.2, §10.1).
+    pub const KEEP: &str = "keep";
     /// All current features, including optional input zones.
     pub fn all() -> impl Iterator<Item = &'static str> {
-        ALL.into_iter().chain([ZONES, PAD_SWIPE, PARTS])
+        ALL.into_iter().chain([ZONES, PAD_SWIPE, PARTS, KEEP])
     }
     /// Features in 0.13.0. Use [`all`] to include additions to 0.13.
     pub const ALL: [&str; 8] = [

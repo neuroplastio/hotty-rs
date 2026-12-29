@@ -518,6 +518,7 @@ fn a_placement_reads_back() {
             keep_cursor: true,
             backdrop: true,
             pace: Some(true),
+            keep_keyboard: true,
         },
     ] {
         // So a relay that places it again passes it on as it came.

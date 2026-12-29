@@ -36,6 +36,7 @@ fn placement(p: &Value) -> Placement {
         keep_cursor: p["keep_cursor"].as_bool().unwrap_or(false),
         backdrop: p["backdrop"].as_bool().unwrap_or(false),
         pace: flag(&p["pace"]),
+        keep_keyboard: p["keep_keyboard"].as_bool().unwrap_or(false),
     }
 }
 

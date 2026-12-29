@@ -482,6 +482,7 @@ pub fn placement_of(m: &Message) -> Result<Placement, Error> {
         keep_cursor: m.get("C") == Some("1"),
         backdrop: m.get("b") == Some("1"),
         pace: flag("pace"),
+        keep_keyboard: m.get("keep") == Some("1"),
     })
 }
 

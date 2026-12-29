@@ -624,6 +624,7 @@ impl Session {
                     keep_cursor: true,
                     backdrop: false,
                     pace: changed(have.pace, p.flags.pace),
+                    keep_keyboard: false,
                 };
                 self.queue(place_at(&w.name, at.x as u32, at.y as u32, &placement));
                 self.counts.places += 1;

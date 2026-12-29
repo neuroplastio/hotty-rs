@@ -213,6 +213,10 @@ split.feed(&program_output, &mut |o| match o {
   an `a=field` fits its target; `quiet_of` and `speaks` say what to answer.
   A placement with `b=1` is a backdrop (SPEC §5.2): a host without the
   feature `backdrop` ignores it, and a relay passes it on, as it does `z`.
+  A placement with `keep=1` keeps the keyboard through a finger's or a
+  pen's press elsewhere, and a mouse's press takes it as without it
+  (`Placement::keep_keyboard`, SPEC §10.1): it goes out whatever the host,
+  and one without the feature `keep` (`feature::KEEP`) ignores it.
 - `reply_ok`, `reply_err`, `reply_query`, `reply_hit` and `encode_event` write what a
   host sends, each body typed as SPEC §3.3 types it. A relay that re-names
   an event's surface passes its detail on as it came. 0.11's fields are
